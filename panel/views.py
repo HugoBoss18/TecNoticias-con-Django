@@ -1,16 +1,34 @@
 # panel/views.py
+import datetime
+
+from django.contrib import messages
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
 
+from noticias.limpieza import limpiar_html
 from noticias.models import Noticia
 
-from .forms import FormularioFiltro
+from .forms import FormularioCreditos, FormularioFiltro, FormularioNoticia, MAX_IMAGENES, validar_imagenes
 from .mixins import PersonalMixin
-from .services import buscar_noticias, pagina_de_noticias, resumen_noticias
+from .services import (
+    buscar_noticias, eliminar_noticia, guardar_noticia, pagina_de_noticias, resumen_noticias,
+)
 
+
+def errores_json(formulario, extra=None):
+    """Errores de un formulario como {campo: [mensajes]} para el JavaScript del publicador."""
+    errores = {campo: list(lista) for campo, lista in formulario.errors.items()}
+    if extra:
+        errores.setdefault("imagenes", []).extend(extra)
+    return JsonResponse({"errores": errores}, status=422)
+
+
+# ---------------------------------------------------------------- Lista de noticias
 
 class VistaPanelNoticias(PersonalMixin, TemplateView):
     """Página de la lista: tarjetas de resumen y filtros. Las filas llegan por AJAX."""
@@ -54,3 +72,124 @@ class VistaCambiarEstado(PersonalMixin, View):
         noticia.publicada = not noticia.publicada
         noticia.save(update_fields=["publicada", "actualizada"])
         return JsonResponse({"publicada": noticia.publicada})
+
+
+# ---------------------------------------------------------------- Publicador
+
+class VistaPublicador(PersonalMixin, TemplateView):
+    """Pantalla única del publicador (nueva o edición). Guardar y vista previa van por AJAX."""
+
+    template_name = "panel/formulario.html"
+
+    def get_noticia(self):
+        if "pk" in self.kwargs:
+            return get_object_or_404(Noticia.objects.prefetch_related("fotos"), pk=self.kwargs["pk"])
+        return None
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        noticia = self.get_noticia()
+        if noticia:
+            formulario = FormularioNoticia(instance=noticia)
+            url_guardar = reverse("panel:guardar_edicion", args=[noticia.pk])
+        else:
+            iniciales = {"fecha": timezone.localdate()}
+            iniciales.update(self.request.user.creditos_predeterminados())
+            formulario = FormularioNoticia(initial=iniciales)
+            url_guardar = reverse("panel:guardar_nueva")
+        context.update({
+            "noticia": noticia,
+            "formulario": formulario,
+            "fotos": list(noticia.fotos.all()) if noticia else [],
+            "url_guardar": url_guardar,
+            "max_imagenes": MAX_IMAGENES,
+        })
+        return context
+
+
+class VistaPrevisualizar(PersonalMixin, View):
+    """POST por AJAX: valida los campos de texto y devuelve el contenido ya limpio para la vista previa.
+
+    No guarda nada ni recibe imágenes: las imágenes nuevas se muestran desde el navegador.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        formulario = FormularioNoticia(request.POST)
+        if not formulario.is_valid():
+            return errores_json(formulario)
+        datos = formulario.cleaned_data
+        fecha = datos["fecha"]
+        return JsonResponse({
+            "titulo": datos["titulo"],
+            "fecha": fecha.strftime("%d/%m/%Y") if isinstance(fecha, datetime.date) else "",
+            "categoria": str(datos["categoria"]) if datos["categoria"] else "",
+            "introduccion": datos["introduccion"],
+            "contenido": limpiar_html(datos["contenido"]),
+        })
+
+
+class VistaGuardarNoticia(PersonalMixin, View):
+    """POST por AJAX (multipart): guarda la noticia con sus imágenes en un solo paso."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        noticia = get_object_or_404(Noticia, pk=kwargs["pk"]) if "pk" in kwargs else None
+        formulario = FormularioNoticia(request.POST, instance=noticia)
+
+        archivos = request.FILES.getlist("imagenes")
+        pies_nuevos = request.POST.getlist("pies")
+        eliminar_ids = [int(i) for i in request.POST.getlist("eliminar") if i.isdigit()]
+        pies_existentes = {
+            int(clave.removeprefix("pie_")): valor
+            for clave, valor in request.POST.items()
+            if clave.startswith("pie_") and clave.removeprefix("pie_").isdigit()
+        }
+        conservadas = noticia.fotos.exclude(pk__in=eliminar_ids).count() if noticia else 0
+
+        errores_imagenes = validar_imagenes(archivos, ya_guardadas=conservadas)
+        if len(pies_nuevos) != len(archivos):
+            errores_imagenes.append("Las imágenes y sus pies no coinciden. Recarga la página.")
+        if not formulario.is_valid() or errores_imagenes:
+            return errores_json(formulario, errores_imagenes)
+
+        noticia = guardar_noticia(
+            formulario, request.user, archivos, pies_nuevos, pies_existentes, eliminar_ids,
+            publicar=noticia is None,
+        )
+        if "pk" in kwargs:
+            messages.success(request, f"Guardamos los cambios de «{noticia.titulo}».")
+        else:
+            messages.success(request, f"Publicamos «{noticia.titulo}».")
+        return JsonResponse({"redireccion": reverse("panel:inicio")})
+
+
+class VistaEliminarNoticia(PersonalMixin, View):
+    """POST (formulario con confirmación): borra la noticia, sus fotos y los archivos."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        noticia = get_object_or_404(Noticia, pk=kwargs["pk"])
+        titulo = noticia.titulo
+        eliminar_noticia(noticia)
+        messages.success(request, f"Eliminamos «{titulo}».")
+        return redirect("panel:inicio")
+
+
+class VistaGuardarCreditos(PersonalMixin, View):
+    """POST por AJAX: guarda los datos de redacción como predeterminados del usuario."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        formulario = FormularioCreditos(request.POST)
+        if not formulario.is_valid():
+            return JsonResponse({"error": "Revisa los datos de redacción."}, status=422)
+        usuario = request.user
+        for campo, valor in formulario.cleaned_data.items():
+            setattr(usuario, f"credito_{campo}", valor.strip())
+        usuario.save(update_fields=[f"credito_{campo}" for campo in formulario.cleaned_data])
+        return JsonResponse({"ok": True})

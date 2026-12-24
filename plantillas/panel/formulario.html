@@ -1,0 +1,209 @@
+<!-- plantillas/panel/formulario.html -->
+{% extends "_base.html" %}
+{% load static %}
+
+{% block titulo %}{% if noticia %}Editar noticia{% else %}Nueva noticia{% endif %} · Tec Noticias{% endblock titulo %}
+{% block encabezado %}{% if noticia %}Editar noticia{% else %}Nueva noticia{% endif %}{% endblock encabezado %}
+{% block subtitulo %}{% if noticia %}#{{ noticia.pk }} · {{ noticia.titulo|truncatechars:60 }}{% else %}Redacta la noticia, agrega imágenes y revisa la vista previa antes de publicar{% endif %}{% endblock subtitulo %}
+
+{% block contenido %}
+{% comment %}
+  Publicador de una sola pantalla. Todo lo maneja static/js/publicador.js:
+  - Las imágenes nuevas se quedan en el navegador; solo se suben al publicar (un solo envío).
+  - «Vista previa» valida los textos en el servidor (AJAX) y muestra la noticia como se verá.
+  Sin JavaScript no se puede publicar.
+{% endcomment %}
+<div id="publicador"
+     data-url-guardar="{{ url_guardar }}"
+     data-url-previsualizar="{% url 'panel:previsualizar' %}"
+     data-url-creditos="{% url 'panel:creditos' %}"
+     data-tinymce="{% static 'vendor/tinymce' %}"
+     data-max-imagenes="{{ max_imagenes }}">
+
+  <form id="formulario-noticia" novalidate>
+    {% csrf_token %}
+
+    {# ------------------------------------------------------------ Edición #}
+    <div id="modo-edicion">
+      <div class="row g-4">
+        {# Columna principal: lo que se escribe #}
+        <div class="col-lg-8">
+          <section class="caja" aria-labelledby="titulo-contenido">
+            <h2 class="caja-titulo" id="titulo-contenido"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Contenido</h2>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-end">
+                <label class="form-label fw-semibold" for="{{ formulario.titulo.id_for_label }}">Título</label>
+                <span class="small text-body-secondary" data-contador="{{ formulario.titulo.id_for_label }}"></span>
+              </div>
+              {{ formulario.titulo }}
+              <div class="invalid-feedback d-block" data-error="titulo"></div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="{{ formulario.fecha.id_for_label }}">Fecha</label>
+                {{ formulario.fecha }}
+                <div class="invalid-feedback d-block" data-error="fecha"></div>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold" for="{{ formulario.categoria.id_for_label }}">Categoría</label>
+                {{ formulario.categoria }}
+                <div class="invalid-feedback d-block" data-error="categoria"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-end">
+                <label class="form-label fw-semibold" for="{{ formulario.introduccion.id_for_label }}">Introducción</label>
+                <span class="small text-body-secondary" data-contador="{{ formulario.introduccion.id_for_label }}"></span>
+              </div>
+              {{ formulario.introduccion }}
+              <div class="form-text">Aparece debajo del título y en las tarjetas del portal.</div>
+              <div class="invalid-feedback d-block" data-error="introduccion"></div>
+            </div>
+
+            <div>
+              <label class="form-label fw-semibold" for="{{ formulario.contenido.id_for_label }}">Cuerpo de la noticia</label>
+              {{ formulario.contenido }}
+              <div class="invalid-feedback d-block" data-error="contenido"></div>
+            </div>
+          </section>
+        </div>
+
+        {# Columna lateral: imágenes, créditos e información #}
+        <div class="col-lg-4">
+          <div class="columna-ajustes">
+            <section class="caja" aria-labelledby="titulo-imagenes">
+              <div class="d-flex justify-content-between align-items-center">
+                <h2 class="caja-titulo mb-0" id="titulo-imagenes"><i class="bi bi-images" aria-hidden="true"></i> Imágenes</h2>
+                <span class="small text-body-secondary" id="conteo-imagenes"></span>
+              </div>
+
+              <input type="file" id="entrada-imagenes" class="visually-hidden" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+              <label class="zona-imagenes mt-3" id="zona-imagenes" for="entrada-imagenes">
+                <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                <span class="fw-semibold">Arrastra imágenes aquí</span>
+                <span class="small text-body-secondary">o haz clic para elegirlas · JPG, PNG, WEBP o GIF, hasta 10 MB</span>
+              </label>
+              <div class="invalid-feedback d-block" data-error="imagenes"></div>
+
+              <p class="small text-body-secondary mt-3 mb-2" id="ayuda-portada">La primera imagen es la portada de la noticia.</p>
+              <div class="galeria" id="galeria">
+                {% for foto in fotos %}
+                  {% include "panel/_foto.html" with id=foto.pk pie=foto.pie url=foto.imagen.url existe=foto.existe_archivo %}
+                {% endfor %}
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-2" id="ver-mas" hidden></button>
+            </section>
+
+            <section class="caja" aria-labelledby="titulo-creditos">
+              <h2 class="caja-titulo" id="titulo-creditos"><i class="bi bi-people" aria-hidden="true"></i> Datos de redacción</h2>
+              <div class="row g-2">
+                {% for campo in formulario %}
+                  {% if campo.name == "edicion" or campo.name == "redaccion" or campo.name == "fotografia" or campo.name == "webmaster" %}
+                    <div class="col-sm-6 col-lg-12">
+                      <label class="form-label small fw-semibold mb-1" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                      {{ campo }}
+                      <div class="invalid-feedback d-block" data-error="{{ campo.name }}"></div>
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <div class="d-flex align-items-center gap-2 mt-3">
+                <button type="button" class="btn btn-sm btn-outline-primary" id="guardar-creditos">
+                  <i class="bi bi-bookmark-check"></i> Guardar como predeterminados
+                </button>
+                <span class="small" id="estado-creditos" role="status"></span>
+              </div>
+              <p class="form-text mb-0">Se llenarán solos en tus próximas noticias.</p>
+            </section>
+
+            {% if noticia %}
+              <section class="caja" aria-labelledby="titulo-informacion">
+                <h2 class="caja-titulo" id="titulo-informacion"><i class="bi bi-info-circle" aria-hidden="true"></i> Información</h2>
+                <dl class="datos-noticia mb-0">
+                  <dt>Estado</dt>
+                  <dd><span class="badge rounded-pill etiqueta-estado{% if not noticia.publicada %} es-borrador{% endif %}">{% if noticia.publicada %}Publicada{% else %}Borrador{% endif %}</span></dd>
+                  <dt>Número</dt><dd>#{{ noticia.pk }}</dd>
+                  <dt>Lecturas</dt><dd>{{ noticia.leida }}</dd>
+                  {% if noticia.autor %}<dt>Creada por</dt><dd>{{ noticia.autor.get_username }}</dd>{% endif %}
+                  <dt>Última edición</dt><dd>{{ noticia.actualizada|date:"d/m/Y H:i" }}</dd>
+                </dl>
+              </section>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  {# ------------------------------------------------------------ Vista previa #}
+  <div id="modo-vista-previa" hidden>
+    <div class="alert alert-info d-flex gap-2 align-items-center" role="status">
+      <i class="bi bi-eye" aria-hidden="true"></i>
+      <span>Así se verá la noticia. Revísala y, si todo está bien, {% if noticia %}guarda los cambios{% else %}publícala{% endif %}.</span>
+    </div>
+    <article class="caja vista-previa" aria-label="Vista previa de la noticia">
+      <div class="vista-previa-meta">
+        <span id="vp-fecha"></span>
+        <span class="badge rounded-pill etiqueta-categoria" id="vp-categoria" hidden></span>
+      </div>
+      <h1 class="vista-previa-titulo" id="vp-titulo"></h1>
+      <p class="vista-previa-intro" id="vp-introduccion"></p>
+      <figure class="vista-previa-portada" id="vp-portada" hidden>
+        <img src="" alt="">
+        <figcaption></figcaption>
+      </figure>
+      <div class="vista-previa-contenido" id="vp-contenido"></div>
+      <section id="vp-galeria-seccion" hidden>
+        <h2 class="h5 mt-4">Galería</h2>
+        <div class="vista-previa-galeria" id="vp-galeria"></div>
+      </section>
+      <dl class="vista-previa-creditos" id="vp-creditos"></dl>
+    </article>
+  </div>
+
+  {# ------------------------------------------------------------ Barra de acciones #}
+  <div class="barra-acciones">
+    <div class="d-flex align-items-center gap-2" data-modo="edicion">
+      {% if noticia %}
+        <form method="post" action="{% url 'panel:eliminar' noticia.pk %}" class="sale-de-pagina me-auto"
+              data-confirmar-titulo="Eliminar noticia"
+              data-confirmar-mensaje="Se eliminará «{{ noticia.titulo }}» con todas sus imágenes. Esto no se puede deshacer."
+              data-confirmar-boton="Eliminar" data-confirmar-peligro>
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i><span class="d-none d-sm-inline"> Eliminar</span></button>
+        </form>
+      {% else %}
+        <span class="me-auto"></span>
+      {% endif %}
+      <form method="get" action="{% url 'panel:inicio' %}" class="sale-de-pagina" id="form-cancelar">
+        <button type="submit" class="btn btn-outline-secondary">Cancelar</button>
+      </form>
+      <button type="button" class="btn btn-primary" id="btn-vista-previa">
+        <i class="bi bi-eye"></i> Vista previa
+      </button>
+    </div>
+    <div class="d-flex align-items-center gap-2" data-modo="vista-previa" hidden>
+      <span class="me-auto small text-body-secondary" id="estado-guardado" role="status"></span>
+      <button type="button" class="btn btn-outline-secondary" id="btn-volver">
+        <i class="bi bi-arrow-left"></i> Volver a editar
+      </button>
+      <button type="button" class="btn btn-primary" id="btn-publicar">
+        <i class="bi bi-send"></i> {% if noticia %}Guardar cambios{% else %}Publicar{% endif %}
+      </button>
+    </div>
+  </div>
+</div>
+
+{# Plantilla de una imagen nueva; publicador.js la copia por cada archivo elegido. #}
+<template id="plantilla-foto">
+  {% include "panel/_foto.html" with id="" pie="" url="" existe=True %}
+</template>
+{% endblock contenido %}
+
+{% block scripts %}
+  <script src="{% static 'vendor/tinymce/tinymce.min.js' %}"></script>
+  <script src="{% static 'js/publicador.js' %}"></script>
+{% endblock scripts %}

@@ -1,0 +1,21 @@
+{% comment %}
+  plantillas/panel/_foto.html
+  Una imagen de la galería del publicador.
+  Parámetros: id (vacío si es nueva), pie, url, existe (False si el archivo no está en media/).
+  Las guardadas mandan su pie como pie_<id>; las nuevas las arma publicador.js.
+{% endcomment %}
+<div class="foto-item"{% if id %} data-id="{{ id }}"{% endif %}>
+  <div class="foto-item-imagen">
+    {% if existe %}
+      <img src="{{ url }}" alt="">
+    {% else %}
+      <span class="foto-item-sin-archivo"><i class="bi bi-image" aria-hidden="true"></i> Sin archivo local</span>
+    {% endif %}
+    <span class="badge foto-portada">Portada</span>
+    <button type="button" class="btn btn-sm foto-quitar" aria-label="Quitar imagen" title="Quitar imagen">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <input type="text" class="form-control form-control-sm foto-pie" maxlength="255" placeholder="Pie de foto"
+         aria-label="Pie de foto"{% if id %} name="pie_{{ id }}"{% endif %} value="{{ pie }}">
+</div>

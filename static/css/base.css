@@ -79,6 +79,11 @@ body {
   min-width: 0;
 }
 
+/* El atributo hidden siempre oculta, aunque el elemento tenga d-flex u otra clase de display. */
+[hidden] {
+  display: none !important;
+}
+
 /* ---------------------------------------------------------------------------
    Botones y controles.
    --------------------------------------------------------------------------- */
@@ -564,5 +569,295 @@ body {
 @media (max-width: 575.98px) {
   .login-tarjeta {
     padding: 1.5rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Publicador (plantillas/panel/formulario.html).
+   --------------------------------------------------------------------------- */
+.caja-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--tn-texto-azul);
+}
+
+/* lg+: la columna de imágenes y créditos acompaña al bajar. */
+.columna-ajustes {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 992px) {
+  .columna-ajustes {
+    position: sticky;
+    top: calc(var(--altura-barra-panel) + 1rem);
+  }
+}
+
+.zona-imagenes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 1.25rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  background-color: var(--bs-tertiary-bg);
+  border: 2px dashed var(--bs-border-color);
+  border-radius: var(--tn-radio);
+}
+
+.zona-imagenes > i {
+  font-size: 1.75rem;
+  color: var(--tn-texto-azul);
+}
+
+.zona-imagenes:hover,
+.zona-imagenes.arrastrando {
+  border-color: var(--tn-azul);
+  background-color: var(--tn-azul-claro);
+}
+
+#entrada-imagenes:focus-visible + .zona-imagenes {
+  outline: 2px solid var(--tn-azul);
+  outline-offset: 2px;
+}
+
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Se ven 4; «Ver más» muestra el resto. */
+.galeria:not(.expandida) .foto-item:nth-child(n + 5) {
+  display: none;
+}
+
+.foto-item-imagen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  margin-bottom: 0.35rem;
+  border-radius: 0.45rem;
+  background-color: var(--bs-secondary-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.foto-item-imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.foto-item-sin-archivo {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.es-nueva .foto-item-imagen {
+  border-color: var(--tn-azul);
+}
+
+.foto-portada {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  display: none;
+  background-color: var(--tn-azul);
+  color: #fff;
+}
+
+.galeria .foto-item:first-child .foto-portada {
+  display: inline-block;
+}
+
+.foto-quitar {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background-color: #fff;
+  color: #991b1b;
+  border: 1px solid #e5e7eb;
+  border-radius: 50%;
+}
+
+.foto-quitar:hover,
+.foto-quitar:focus-visible {
+  background-color: #991b1b;
+  color: #fff;
+}
+
+.datos-noticia {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 1rem;
+  font-size: 0.875rem;
+}
+
+.datos-noticia dt {
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+}
+
+.datos-noticia dd {
+  margin: 0;
+}
+
+.etiqueta-estado.es-borrador {
+  background-color: var(--tn-ambar-fondo);
+  color: var(--tn-ambar-texto);
+}
+
+/* TinyMCE con el mismo borde redondeado que los demás campos. */
+.tox.tox-tinymce {
+  border-color: var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+/* Barra de acciones fija abajo mientras se edita. */
+.barra-acciones {
+  position: sticky;
+  bottom: 0;
+  z-index: 1005;
+  margin: 1.5rem -1rem 0;
+  padding: 0.75rem 1rem;
+  background-color: var(--bs-body-bg);
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+@media (min-width: 992px) {
+  .barra-acciones {
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+.barra-acciones .btn {
+  min-height: 44px;
+}
+
+/* Vista previa: como se leerá la noticia publicada. */
+.vista-previa {
+  padding: 2rem;
+}
+
+.vista-previa > * {
+  max-width: 46rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.vista-previa-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.vista-previa-titulo {
+  margin: 0.5rem auto 0.75rem;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--bs-emphasis-color);
+}
+
+.vista-previa-intro {
+  font-size: 1.15rem;
+  color: var(--bs-secondary-color);
+}
+
+.vista-previa-portada {
+  margin-top: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.vista-previa-portada img,
+.vista-previa-galeria img {
+  width: 100%;
+  border-radius: var(--tn-radio);
+}
+
+.vista-previa-portada img {
+  max-height: 70vh;
+  object-fit: contain;
+  background-color: var(--bs-secondary-bg);
+}
+
+.vista-previa figcaption {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+}
+
+.vista-previa-contenido {
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.vista-previa-contenido img {
+  max-width: 100%;
+  height: auto;
+}
+
+.vista-previa-contenido table {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+}
+
+.vista-previa-contenido td,
+.vista-previa-contenido th {
+  padding: 0.35rem 0.5rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.vista-previa-galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.vista-previa-galeria figure {
+  margin: 0;
+}
+
+.vista-previa-creditos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  font-size: 0.875rem;
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.vista-previa-creditos dt {
+  font-weight: 600;
+}
+
+.vista-previa-creditos dd {
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  .vista-previa {
+    padding: 1.25rem;
   }
 }

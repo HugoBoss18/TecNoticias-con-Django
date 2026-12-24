@@ -1,5 +1,12 @@
 # panel/forms.py
 from django import forms
+from django.utils.html import strip_tags
+
+from noticias.models import Noticia
+
+MAX_IMAGENES = 20
+MAX_MB_IMAGEN = 10
+TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp", "image/gif"]
 
 
 class FormularioFiltro(forms.Form):
@@ -34,3 +41,73 @@ class FormularioFiltro(forms.Form):
         if desde and hasta and hasta < desde:
             raise forms.ValidationError("La fecha final no puede ser anterior a la inicial.")
         return datos
+
+
+class FormularioNoticia(forms.ModelForm):
+    """Campos de texto del publicador. Las imágenes se validan aparte (validar_imagenes)."""
+
+    class Meta:
+        model = Noticia
+        fields = [
+            "titulo", "fecha", "categoria", "introduccion", "contenido",
+            "edicion", "redaccion", "fotografia", "webmaster",
+        ]
+        widgets = {
+            "titulo": forms.TextInput(attrs={"class": "form-control form-control-lg", "maxlength": 200,
+                                             "placeholder": "Escribe el título de la noticia"}),
+            "fecha": forms.DateInput(attrs={"type": "date", "class": "form-control"}, format="%Y-%m-%d"),
+            "categoria": forms.Select(attrs={"class": "form-select"}),
+            "introduccion": forms.Textarea(attrs={"class": "form-control", "rows": 3, "maxlength": 600,
+                                                  "placeholder": "Uno o dos enunciados que resuman la noticia"}),
+            "contenido": forms.Textarea(attrs={"class": "form-control", "rows": 14}),
+            "edicion": forms.TextInput(attrs={"class": "form-control"}),
+            "redaccion": forms.TextInput(attrs={"class": "form-control"}),
+            "fotografia": forms.TextInput(attrs={"class": "form-control"}),
+            "webmaster": forms.TextInput(attrs={"class": "form-control"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["fecha"].required = True
+        self.fields["categoria"].empty_label = "Sin categoría"
+
+    def clean_titulo(self):
+        return self.cleaned_data["titulo"].strip()
+
+    def clean_contenido(self):
+        contenido = self.cleaned_data.get("contenido", "")
+        if not strip_tags(contenido).replace("&nbsp;", "").strip():
+            raise forms.ValidationError("Escribe el contenido de la noticia.")
+        return contenido
+
+
+class FormularioCreditos(forms.Form):
+    """Datos de redacción predeterminados del usuario (botón «Guardar como predeterminados»)."""
+
+    edicion = forms.CharField(max_length=100, required=False)
+    redaccion = forms.CharField(max_length=100, required=False)
+    fotografia = forms.CharField(max_length=100, required=False)
+    webmaster = forms.CharField(max_length=100, required=False)
+
+
+def validar_imagenes(archivos, ya_guardadas=0):
+    """Revisa cantidad, tamaño y tipo real (con Pillow) de las imágenes nuevas.
+
+    Devuelve una lista de mensajes de error; vacía si todo está bien.
+    """
+    errores = []
+    if ya_guardadas + len(archivos) > MAX_IMAGENES:
+        errores.append(f"Una noticia puede tener como máximo {MAX_IMAGENES} imágenes.")
+    campo = forms.ImageField()
+    for archivo in archivos:
+        if archivo.size > MAX_MB_IMAGEN * 1024 * 1024:
+            errores.append(f"«{archivo.name}» pesa más de {MAX_MB_IMAGEN} MB.")
+            continue
+        try:
+            campo.clean(archivo)
+        except forms.ValidationError:
+            errores.append(f"«{archivo.name}» no es una imagen válida.")
+            continue
+        if getattr(archivo, "content_type", "") not in TIPOS_IMAGEN:
+            errores.append(f"«{archivo.name}»: solo se aceptan JPG, PNG, WEBP o GIF.")
+    return errores

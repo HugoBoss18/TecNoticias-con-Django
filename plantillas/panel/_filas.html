@@ -35,7 +35,7 @@
                {% if noticia.publicada %}checked{% endif %}>
         <label class="form-check-label small" for="estado-{{ noticia.pk }}">Publicada</label>
       </div>
-      <a href="{% url 'admin:noticias_noticia_change' noticia.pk %}" class="btn btn-sm btn-outline-primary"
+      <a href="{% url 'panel:editar' noticia.pk %}" class="btn btn-sm btn-outline-primary"
          aria-label="Editar «{{ noticia.titulo }}»">
         <i class="bi bi-pencil"></i> Editar
       </a>

@@ -49,3 +49,59 @@ class PruebasPanel(TestCase):
         self.assertTrue(respuesta.json()["publicada"])
         noticia.refresh_from_db()
         self.assertTrue(noticia.publicada)
+
+
+class PruebasPublicador(TestCase):
+    """Guardar una noticia nueva con imagen y eliminarla (borra también el archivo)."""
+
+    def setUp(self):
+        import shutil
+        import tempfile
+
+        from django.test import override_settings
+
+        carpeta = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, carpeta, ignore_errors=True)
+        ajuste = override_settings(MEDIA_ROOT=carpeta)
+        ajuste.enable()
+        self.addCleanup(ajuste.disable)
+        self.usuario = get_user_model().objects.create_user("editor", password="clave-larga-123", is_staff=True)
+        self.client.force_login(self.usuario)
+
+    def imagen(self):
+        import io
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        buffer = io.BytesIO()
+        Image.new("RGB", (40, 30), "navy").save(buffer, "PNG")
+        return SimpleUploadedFile("foto.png", buffer.getvalue(), content_type="image/png")
+
+    def test_publicar_con_imagen_y_eliminar(self):
+        datos = {
+            "titulo": "Nueva noticia", "fecha": "2026-12-01", "introduccion": "Resumen",
+            "contenido": "<p>Hola</p><script>alert(1)</script>",
+            "imagenes": [self.imagen()], "pies": ["Pie de la foto"],
+        }
+        respuesta = self.client.post(reverse("panel:guardar_nueva"), datos)
+        self.assertEqual(respuesta.status_code, 200)
+        noticia = Noticia.objects.get(titulo="Nueva noticia")
+        self.assertTrue(noticia.publicada)
+        self.assertNotIn("<script>", noticia.contenido)
+        foto = noticia.fotos.get()
+        self.assertEqual(foto.pie, "Pie de la foto")
+        self.assertTrue(foto.existe_archivo)
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("panel:eliminar", args=[noticia.pk]))
+        self.assertFalse(Noticia.objects.filter(pk=noticia.pk).exists())
+        self.assertFalse(foto.imagen.storage.exists(foto.imagen.name))
+
+    def test_errores_de_validacion(self):
+        respuesta = self.client.post(reverse("panel:guardar_nueva"), {"titulo": "", "contenido": "<p> </p>"})
+        self.assertEqual(respuesta.status_code, 422)
+        errores = respuesta.json()["errores"]
+        self.assertIn("titulo", errores)
+        self.assertIn("contenido", errores)
+        self.assertFalse(Noticia.objects.exists())

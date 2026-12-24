@@ -2,13 +2,13 @@
   plantillas/_menu_panel.html
   Contenido del menú del panel, agrupado. Se pinta una sola vez: en lg+ es la barra
   lateral y debajo de lg el mismo bloque es un offcanvas (ver _base.html).
-  Los enlaces de cada app están en su _menu.html. «Nueva noticia» y «Categorías»
-  abren por ahora el admin de Django; el publicador propio llega en el paso 4b.
+  Los enlaces de cada app están en su _menu.html. «Categorías» y lo de Administración
+  abren el admin de Django.
 {% endcomment %}
 <h2 class="menu-panel-titulo" id="menu-panel-contenido">Contenido</h2>
 <ul class="nav flex-column" aria-labelledby="menu-panel-contenido">
   {% include "panel/_menu.html" %}
-  {% url 'admin:noticias_noticia_add' as url_nueva %}
+  {% url 'panel:nueva' as url_nueva %}
   {% include "_enlace_menu.html" with url=url_nueva texto="Nueva noticia" icono="plus-circle" %}
   {% url 'admin:noticias_categoria_changelist' as url_categorias %}
   {% include "_enlace_menu.html" with url=url_categorias texto="Categorías" icono="tags" %}
