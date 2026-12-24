@@ -1,0 +1,25 @@
+{% comment %}
+  plantillas/_pie_menu_panel.html
+  Parte de abajo de la barra lateral: usuario en sesión, cambiar contraseña y cerrar sesión.
+  Cerrar sesión pide confirmación con el modal (data-confirmar-mensaje, ver interfaz.js).
+{% endcomment %}
+<div class="menu-panel-pie">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <span class="avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span>
+    <div class="small lh-sm min-w-0">
+      <div class="fw-semibold text-white text-truncate">{{ user.get_full_name|default:user.get_username }}</div>
+      <div class="text-white-50">{% if user.is_superuser %}Administrador{% else %}Editor{% endif %}</div>
+    </div>
+  </div>
+  <a class="btn btn-sm btn-outline-light w-100 mb-2" href="{% url 'admin:password_change' %}">
+    <i class="bi bi-key"></i> Cambiar contraseña
+  </a>
+  <form method="post" action="{% url 'cuentas:salir' %}"
+        data-confirmar-titulo="Cerrar sesión" data-confirmar-mensaje="¿Quieres cerrar tu sesión?"
+        data-confirmar-boton="Cerrar sesión" data-confirmar-peligro>
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm btn-outline-light w-100 boton-salir">
+      <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+    </button>
+  </form>
+</div>

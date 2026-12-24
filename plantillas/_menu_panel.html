@@ -1,0 +1,25 @@
+{% comment %}
+  plantillas/_menu_panel.html
+  Contenido del menú del panel, agrupado. Se pinta una sola vez: en lg+ es la barra
+  lateral y debajo de lg el mismo bloque es un offcanvas (ver _base.html).
+  Los enlaces de cada app están en su _menu.html. «Nueva noticia» y «Categorías»
+  abren por ahora el admin de Django; el publicador propio llega en el paso 4b.
+{% endcomment %}
+<h2 class="menu-panel-titulo" id="menu-panel-contenido">Contenido</h2>
+<ul class="nav flex-column" aria-labelledby="menu-panel-contenido">
+  {% include "panel/_menu.html" %}
+  {% url 'admin:noticias_noticia_add' as url_nueva %}
+  {% include "_enlace_menu.html" with url=url_nueva texto="Nueva noticia" icono="plus-circle" %}
+  {% url 'admin:noticias_categoria_changelist' as url_categorias %}
+  {% include "_enlace_menu.html" with url=url_categorias texto="Categorías" icono="tags" %}
+</ul>
+
+{% if user.is_superuser %}
+  <h2 class="menu-panel-titulo" id="menu-panel-admin">Administración</h2>
+  <ul class="nav flex-column" aria-labelledby="menu-panel-admin">
+    {% url 'admin:cuentas_usuariopersonalizado_changelist' as url_usuarios %}
+    {% include "_enlace_menu.html" with url=url_usuarios texto="Usuarios" icono="people" %}
+    {% url 'admin:index' as url_admin %}
+    {% include "_enlace_menu.html" with url=url_admin texto="Admin de Django" icono="gear" %}
+  </ul>
+{% endif %}

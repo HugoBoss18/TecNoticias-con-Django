@@ -1,0 +1,28 @@
+{% comment %}
+  plantillas/_modal_confirmacion.html
+  Modal genérico de confirmación, incluido una sola vez desde _base.html. Lo abre
+  static/js/interfaz.js al enviar un formulario (o pulsar un botón de envío) que tenga
+  data-confirmar-mensaje. Atributos opcionales: data-confirmar-titulo,
+  data-confirmar-boton (texto del botón) y data-confirmar-peligro (estilo de peligro).
+  Sin JavaScript el formulario se envía directamente, sin confirmar.
+{% endcomment %}
+<div class="modal fade" id="modal-confirmacion" tabindex="-1"
+     aria-labelledby="modal-confirmacion-titulo" aria-describedby="modal-confirmacion-mensaje"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="modal-confirmacion-titulo">Confirmar</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0" id="modal-confirmacion-mensaje"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                data-confirmar-cancelar>Cancelar</button>
+        <button type="button" class="btn btn-primary" data-confirmar-aceptar>Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>

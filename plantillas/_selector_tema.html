@@ -1,0 +1,11 @@
+{% comment %}
+  plantillas/_selector_tema.html
+  Opciones de tema para un menú desplegable de Bootstrap. Las maneja static/js/tema.js
+  (marca la activa con .active y aria-pressed). Sin JavaScript no hacen nada.
+{% endcomment %}
+<li><h6 class="dropdown-header" id="encabezado-tema-{{ sufijo }}">Tema</h6></li>
+<li role="group" aria-labelledby="encabezado-tema-{{ sufijo }}">
+  <button type="button" class="dropdown-item opcion-tema" data-tema-valor="light" aria-pressed="false">Claro</button>
+  <button type="button" class="dropdown-item opcion-tema" data-tema-valor="dark" aria-pressed="false">Oscuro</button>
+  <button type="button" class="dropdown-item opcion-tema" data-tema-valor="auto" aria-pressed="false">Automático</button>
+</li>

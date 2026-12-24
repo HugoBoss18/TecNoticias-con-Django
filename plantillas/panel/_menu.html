@@ -1,0 +1,6 @@
+{% comment %}
+  plantillas/panel/_menu.html
+  Enlaces de la app panel en el menú lateral (_menu_panel.html).
+{% endcomment %}
+{% url 'panel:inicio' as url_noticias %}
+{% include "_enlace_menu.html" with url=url_noticias texto="Noticias" icono="grid-1x2" seccion="panel" %}

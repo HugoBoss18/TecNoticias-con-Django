@@ -1,0 +1,14 @@
+{% comment %}
+  plantillas/panel/_tarjeta.html
+  Tarjeta de resumen: ícono, número grande y texto pequeño.
+  Parámetros: numero, texto, icono (Bootstrap Icons sin «bi-»), tono (total, publicada o borrador).
+{% endcomment %}
+<div class="col">
+  <div class="tarjeta-resumen">
+    <span class="tarjeta-resumen-icono tono-{{ tono }}" aria-hidden="true"><i class="bi bi-{{ icono }}"></i></span>
+    <div>
+      <div class="tarjeta-resumen-numero">{{ numero }}</div>
+      <div class="small text-body-secondary">{{ texto }}</div>
+    </div>
+  </div>
+</div>

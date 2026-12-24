@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+{# sin-js: la quita tema.js; mientras siga, el menú del panel se muestra fijo (base.css). #}
+<html lang="es" class="sin-js" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# Tema antes de pintar: sin defer a propósito (evita el parpadeo del tema claro). #}
+  <script src="{% static 'js/tema.js' %}"></script>
+  <title>{% block titulo %}Tec Noticias{% endblock titulo %}</title>
+  <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body>
+  {% block cuerpo %}
+  {% if not en_panel %}
+    {% include "_barra_general.html" %}
+  {% endif %}
+  <div class="{% if en_panel %}d-lg-flex align-items-start{% endif %}">
+    {% if en_panel %}
+      {# Barra lateral oscura. Un solo menú: en lg+ es fija a la izquierda; debajo de lg, un offcanvas. #}
+      <aside class="menu-panel-lateral" data-bs-theme="dark">
+        <div class="offcanvas-lg offcanvas-start menu-panel" id="menu-panel" tabindex="-1"
+             aria-labelledby="menu-panel-titulo">
+          <div class="offcanvas-header">
+            <span class="marca" id="menu-panel-titulo">{% include "_marca.html" %}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                    data-bs-target="#menu-panel" aria-label="Cerrar menú"></button>
+          </div>
+          <div class="offcanvas-body">
+            <a class="marca d-none d-lg-inline-flex mb-4" href="{% url 'panel:inicio' %}">{% include "_marca.html" %}</a>
+            <nav class="w-100" aria-label="Menú del panel">
+              {% include "_menu_panel.html" %}
+            </nav>
+            {% include "_pie_menu_panel.html" %}
+          </div>
+        </div>
+      </aside>
+    {% endif %}
+
+    <div class="{% if en_panel %}contenido-panel flex-grow-1{% endif %}">
+      {% if en_panel %}
+        {# Barra superior del panel: botón «Menú» (debajo de lg), título de la página y tema. #}
+        <header class="barra-panel">
+          <button class="btn btn-outline-secondary d-lg-none boton-menu-panel" type="button"
+                  data-bs-toggle="offcanvas" data-bs-target="#menu-panel" aria-controls="menu-panel"
+                  aria-label="Abrir menú">
+            <i class="bi bi-list"></i>
+          </button>
+          <div class="me-auto min-w-0">
+            <h1 class="h4 mb-0 text-truncate">{% block encabezado %}{% endblock encabezado %}</h1>
+            <p class="small text-body-secondary mb-0 d-none d-sm-block">{% block subtitulo %}{% endblock subtitulo %}</p>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false" aria-label="Elegir tema de colores">
+              <i class="bi bi-circle-half"></i><span class="d-none d-sm-inline ms-1">Tema</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% include "_selector_tema.html" with sufijo="panel" %}
+            </ul>
+          </div>
+        </header>
+      {% endif %}
+
+      <main class="{% if en_panel %}container-fluid px-3 px-lg-4 py-4 contenido-panel-main{% else %}container{% endif %}">
+        {% include "_mensajes.html" %}
+        {% block contenido %}
+        {% endblock contenido %}
+      </main>
+      <footer class="{% if en_panel %}container-fluid px-3 px-lg-4{% else %}container mt-5{% endif %} border-top py-3 text-body-secondary small">
+        © <span id="anio"></span> Tec Noticias · Instituto Tecnológico de La Laguna
+      </footer>
+    </div>
+  </div>
+  {% endblock cuerpo %}
+
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  {% include "_modal_confirmacion.html" %}
+  <script src="{% static 'js/base.js' %}"></script>
+  <script src="{% static 'js/interfaz.js' %}"></script>
+  {% block scripts %}
+  {% endblock scripts %}
+</body>
+</html>

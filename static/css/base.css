@@ -1,0 +1,568 @@
+/* static/css/base.css
+   Estilos propios de Tec Noticias sobre Bootstrap 5.3. Usa las variables de Bootstrap para
+   respetar el tema claro u oscuro (data-bs-theme en <html>).
+   Colores sólidos: sin degradados, transparencias de fondo ni difuminados. */
+
+/* ---------------------------------------------------------------------------
+   Colores: los azules de Tec Noticias.
+   --------------------------------------------------------------------------- */
+:root,
+[data-bs-theme="light"] {
+  --tn-azul: #1e3a8a;
+  --tn-azul-oscuro: #162c6b;
+  --tn-azul-mas-oscuro: #0e1d4a;
+  --tn-azul-claro: #e0e7f6;
+  --tn-texto-azul: #1e3a8a;
+
+  --bs-primary: #1e3a8a;
+  --bs-primary-rgb: 30, 58, 138;
+  --bs-primary-text-emphasis: #162c6b;
+  --bs-primary-bg-subtle: #e0e7f6;
+  --bs-primary-border-subtle: #a9bbe6;
+  --bs-link-color: #1e3a8a;
+  --bs-link-color-rgb: 30, 58, 138;
+  --bs-link-hover-color: #0e1d4a;
+  --bs-link-hover-color-rgb: 14, 29, 74;
+  --bs-focus-ring-color: rgba(30, 58, 138, 0.35);
+
+  --tn-verde-fondo: #dcfce7;
+  --tn-verde-texto: #166534;
+  --tn-verde-borde: #16a34a;
+  --tn-ambar-fondo: #fef3c7;
+  --tn-ambar-texto: #92400e;
+  --tn-ambar-borde: #d97706;
+}
+
+[data-bs-theme="dark"] {
+  --tn-azul: #3a62d4;
+  --tn-azul-oscuro: #2f53bb;
+  --tn-azul-mas-oscuro: #2546a3;
+  --tn-azul-claro: #16244d;
+  --tn-texto-azul: #9db8ff;
+
+  --bs-primary: #3a62d4;
+  --bs-primary-rgb: 58, 98, 212;
+  --bs-primary-text-emphasis: #9db8ff;
+  --bs-primary-bg-subtle: #16244d;
+  --bs-primary-border-subtle: #2c4a9a;
+  --bs-link-color: #9db8ff;
+  --bs-link-color-rgb: 157, 184, 255;
+  --bs-link-hover-color: #c3d3ff;
+  --bs-link-hover-color-rgb: 195, 211, 255;
+  --bs-focus-ring-color: rgba(157, 184, 255, 0.4);
+
+  --tn-verde-fondo: #14321f;
+  --tn-verde-texto: #86efac;
+  --tn-verde-borde: #22c55e;
+  --tn-ambar-fondo: #3b2a0c;
+  --tn-ambar-texto: #fcd34d;
+  --tn-ambar-borde: #f59e0b;
+}
+
+/* La barra lateral y el lado azul del login siempre son oscuros. */
+:root {
+  --tn-lateral-fondo: #0e1d4a;
+  --tn-lateral-borde: #1e3a8a;
+  --tn-lateral-texto: #c7d2ee;
+  --tn-lateral-activo: #1e3a8a;
+  --tn-radio: 0.6rem;
+  --altura-barra-panel: 4rem;
+  --ancho-menu-panel: 16rem; /* 256px */
+}
+
+body {
+  /* Fondo un tono distinto al de las tarjetas, en ambos temas. */
+  background-color: var(--bs-tertiary-bg);
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Botones y controles.
+   --------------------------------------------------------------------------- */
+.btn-primary {
+  --bs-btn-bg: var(--tn-azul);
+  --bs-btn-border-color: var(--tn-azul);
+  --bs-btn-hover-bg: var(--tn-azul-oscuro);
+  --bs-btn-hover-border-color: var(--tn-azul-oscuro);
+  --bs-btn-active-bg: var(--tn-azul-mas-oscuro);
+  --bs-btn-active-border-color: var(--tn-azul-mas-oscuro);
+  --bs-btn-disabled-bg: var(--tn-azul);
+  --bs-btn-disabled-border-color: var(--tn-azul);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--tn-texto-azul);
+  --bs-btn-border-color: var(--tn-azul);
+  --bs-btn-hover-bg: var(--tn-azul);
+  --bs-btn-hover-border-color: var(--tn-azul);
+  --bs-btn-active-bg: var(--tn-azul-oscuro);
+  --bs-btn-active-border-color: var(--tn-azul-oscuro);
+}
+
+.form-check-input:checked {
+  background-color: var(--tn-azul);
+  border-color: var(--tn-azul);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--tn-azul);
+  box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+.spinner-border.text-primary {
+  color: var(--tn-azul) !important;
+}
+
+/* La opción de tema activa lleva una marca además del color, para no depender solo de él. */
+.opcion-tema.active::after {
+  content: " ✓";
+}
+
+/* ---------------------------------------------------------------------------
+   Marca (logo).
+   --------------------------------------------------------------------------- */
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.15rem;
+}
+
+.marca:hover {
+  color: #fff;
+}
+
+.marca strong {
+  font-weight: 700;
+}
+
+.marca-icono {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background-color: #fff;
+  color: #1e3a8a;
+  font-size: 1.1rem;
+}
+
+.marca-grande {
+  font-size: 1.4rem;
+}
+
+.marca-oscura {
+  color: var(--bs-body-color);
+}
+
+.marca-oscura .marca-icono {
+  background-color: var(--tn-azul);
+  color: #fff;
+}
+
+/* Barra superior fuera del panel (páginas de error, portal): azul sólido. */
+.barra-general {
+  background-color: #1e3a8a;
+  border-bottom: 3px solid #0e1d4a;
+}
+
+/* ---------------------------------------------------------------------------
+   Panel: barra lateral oscura + columna de contenido.
+   Un solo menú (_menu_panel.html): en lg+ es la barra lateral fija con scroll
+   propio; debajo de lg, Bootstrap lo convierte en offcanvas (offcanvas-lg).
+   --------------------------------------------------------------------------- */
+.menu-panel {
+  --bs-offcanvas-width: 17rem;
+  --bs-offcanvas-bg: var(--tn-lateral-fondo);
+  --bs-offcanvas-color: var(--tn-lateral-texto);
+}
+
+.menu-panel .offcanvas-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-panel-titulo {
+  margin: 1.25rem 0.75rem 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fa3d6;
+}
+
+.menu-panel .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.45rem;
+  color: var(--tn-lateral-texto);
+}
+
+.menu-panel .nav-link:hover {
+  background-color: #16295e;
+  color: #fff;
+}
+
+.menu-panel .nav-link:focus-visible {
+  outline: 2px solid #9db8ff;
+  outline-offset: 1px;
+}
+
+/* Activo: fondo azul y barra blanca a la izquierda, además de aria-current. */
+.menu-panel .nav-link.active {
+  background-color: var(--tn-lateral-activo);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #fff;
+}
+
+.menu-panel-pie {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--tn-lateral-borde);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background-color: #1e3a8a;
+  color: #fff;
+  font-weight: 700;
+}
+
+.menu-panel-pie .btn-outline-light {
+  --bs-btn-border-color: #2c4a9a;
+  --bs-btn-color: var(--tn-lateral-texto);
+}
+
+.menu-panel-pie .boton-salir:hover {
+  background-color: #991b1b;
+  border-color: #991b1b;
+  color: #fff;
+}
+
+.contenido-panel {
+  min-width: 0;
+}
+
+.contenido-panel-main {
+  max-width: 1200px;
+}
+
+.barra-panel {
+  position: sticky;
+  top: 0;
+  z-index: 1010;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--altura-barra-panel);
+  padding: 0.75rem 1rem;
+  background-color: var(--bs-body-bg);
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+.barra-panel h1 {
+  color: var(--tn-texto-azul);
+}
+
+.boton-menu-panel {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@media (min-width: 992px) {
+  .barra-panel {
+    padding: 0.75rem 1.5rem;
+  }
+
+  /* lg+: barra lateral fija a toda la altura, con su propio scroll. */
+  .menu-panel-lateral {
+    position: sticky;
+    top: 0;
+    flex: 0 0 var(--ancho-menu-panel);
+    width: var(--ancho-menu-panel);
+    height: 100vh;
+    overflow-y: auto;
+    padding: 1.25rem 1rem;
+    background-color: var(--tn-lateral-fondo);
+    color: var(--tn-lateral-texto);
+  }
+
+  .menu-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .menu-panel .offcanvas-body {
+    flex-grow: 1;
+  }
+}
+
+/* Debajo de lg, sin JavaScript no hay offcanvas: el menú queda visible arriba del contenido. */
+@media (max-width: 991.98px) {
+  .sin-js .menu-panel.offcanvas-lg.offcanvas-start {
+    position: static;
+    visibility: visible;
+    width: auto;
+    transform: none;
+    transition: none;
+  }
+
+  .sin-js .menu-panel .offcanvas-header .btn-close,
+  .sin-js .boton-menu-panel {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Cajas, tarjetas de resumen y filtros.
+   --------------------------------------------------------------------------- */
+.caja,
+.tarjeta-resumen {
+  padding: 1rem 1.1rem;
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--tn-radio);
+}
+
+.tarjeta-resumen {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 100%;
+}
+
+.tarjeta-resumen-icono {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.55rem;
+  font-size: 1.25rem;
+}
+
+.tono-total {
+  background-color: var(--tn-azul-claro);
+  color: var(--tn-texto-azul);
+}
+
+.tono-publicada {
+  background-color: var(--tn-verde-fondo);
+  color: var(--tn-verde-texto);
+}
+
+.tono-borrador {
+  background-color: var(--tn-ambar-fondo);
+  color: var(--tn-ambar-texto);
+}
+
+.tarjeta-resumen-numero {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* ---------------------------------------------------------------------------
+   Lista de noticias: una tarjeta por noticia con miniatura.
+   --------------------------------------------------------------------------- */
+.lista-noticias {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fila-noticia {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem;
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-left: 4px solid var(--tn-verde-borde);
+  border-radius: var(--tn-radio);
+}
+
+.fila-noticia.es-borrador {
+  border-left-color: var(--tn-ambar-borde);
+}
+
+.fila-noticia-foto {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.45rem;
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+  font-size: 1.5rem;
+}
+
+.fila-noticia-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fila-noticia-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  color: var(--bs-secondary-color);
+}
+
+.fila-noticia-titulo {
+  margin: 0.25rem 0 0.2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.fila-noticia-intro {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fila-noticia-acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.etiqueta-categoria {
+  background-color: var(--tn-azul-claro);
+  color: var(--tn-texto-azul);
+  font-weight: 600;
+}
+
+.etiqueta-estado {
+  background-color: var(--tn-verde-fondo);
+  color: var(--tn-verde-texto);
+  font-weight: 600;
+}
+
+.es-borrador .etiqueta-estado {
+  background-color: var(--tn-ambar-fondo);
+  color: var(--tn-ambar-texto);
+}
+
+@media (max-width: 767.98px) {
+  .fila-noticia {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .fila-noticia-foto {
+    width: 72px;
+  }
+
+  .fila-noticia-acciones {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.6rem;
+    border-top: var(--bs-border-width) solid var(--bs-border-color);
+  }
+
+  .fila-noticia-acciones .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+}
+
+.caja-vacia {
+  padding: 3rem 1rem;
+  text-align: center;
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) dashed var(--bs-border-color);
+  border-radius: var(--tn-radio);
+}
+
+.caja-vacia > i {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 2.5rem;
+  color: var(--bs-secondary-color);
+}
+
+#centinela {
+  height: 1px;
+}
+
+/* ---------------------------------------------------------------------------
+   Login en dos columnas.
+   --------------------------------------------------------------------------- */
+.login {
+  display: grid;
+  min-height: 100vh;
+}
+
+@media (min-width: 992px) {
+  .login {
+    grid-template-columns: 5fr 6fr;
+  }
+}
+
+.login-lado {
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3rem;
+  background-color: #1e3a8a;
+  border-right: 6px solid #0e1d4a;
+}
+
+.login-lado-texto {
+  max-width: 34rem;
+  color: #dbe4f7;
+}
+
+.login-formulario {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 4.5rem 1.25rem 2rem;
+}
+
+.login-tarjeta {
+  width: 100%;
+  max-width: 420px;
+  padding: 2rem;
+  background-color: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-top: 4px solid var(--tn-azul);
+  border-radius: var(--tn-radio);
+}
+
+@media (max-width: 575.98px) {
+  .login-tarjeta {
+    padding: 1.5rem;
+  }
+}

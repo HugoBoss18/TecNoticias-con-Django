@@ -1,0 +1,21 @@
+{% comment %}
+  plantillas/_enlace_menu.html
+  Un enlace del menú lateral del panel. Lo incluyen _menu_panel.html y los _menu.html de cada app con:
+    url      ruta ya resuelta ({% url ... as url_algo %}).
+    texto    lo que se lee en el enlace.
+    icono    (opcional) nombre de Bootstrap Icons sin el prefijo «bi-».
+    seccion  (opcional) namespace de la app: también queda marcado en sus subpáginas.
+  Página exacta: aria-current="page". Subpágina de la sección: aria-current="true".
+{% endcomment %}
+<li class="nav-item">
+  {% if request.path == url %}
+    <a class="nav-link active" aria-current="page" href="{{ url }}">
+  {% elif seccion and request.resolver_match.namespace == seccion %}
+    <a class="nav-link active" aria-current="true" href="{{ url }}">
+  {% else %}
+    <a class="nav-link" href="{{ url }}">
+  {% endif %}
+    {% if icono %}<i class="bi bi-{{ icono }}" aria-hidden="true"></i>{% endif %}
+    <span>{{ texto }}</span>
+  </a>
+</li>

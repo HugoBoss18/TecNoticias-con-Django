@@ -1,0 +1,61 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Iniciar sesión · Tec Noticias{% endblock titulo %}
+
+{% block cuerpo %}
+  {# Login en dos columnas: panel azul sólido con la marca (lg+) y el formulario a la derecha. #}
+  <div class="login">
+    <section class="login-lado d-none d-lg-flex" data-bs-theme="dark">
+      <span class="marca marca-grande">{% include "_marca.html" %}</span>
+      <div>
+        <h2 class="display-6 fw-semibold text-white">Las noticias del Tec, en un solo lugar.</h2>
+        <p class="login-lado-texto">Publica, edita y organiza las noticias del Instituto Tecnológico de La Laguna.</p>
+      </div>
+      <p class="login-lado-texto small mb-0">Instituto Tecnológico de La Laguna</p>
+    </section>
+
+    <section class="login-formulario">
+      <div class="dropdown position-absolute top-0 end-0 m-3">
+        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                aria-expanded="false" aria-label="Elegir tema de colores">
+          <i class="bi bi-circle-half"></i> Tema
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          {% include "_selector_tema.html" with sufijo="login" %}
+        </ul>
+      </div>
+
+      <div class="login-tarjeta">
+        <span class="marca marca-oscura d-lg-none mb-4">{% include "_marca.html" %}</span>
+        <h1 class="h3 mb-1">Iniciar sesión</h1>
+        <p class="text-body-secondary mb-4">Entra con tu cuenta del panel.</p>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="form-floating mb-3">
+            <input type="text" name="username" id="id_username" class="form-control" placeholder="Usuario"
+                   value="{{ form.username.value|default:'' }}" autocomplete="username" autofocus required>
+            <label for="id_username">Usuario</label>
+            {% for error in form.username.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="form-floating mb-4">
+            <input type="password" name="password" id="id_password" class="form-control" placeholder="Contraseña"
+                   autocomplete="current-password" required>
+            <label for="id_password">Contraseña</label>
+            {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg w-100">
+            Entrar <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+{% endblock cuerpo %}

@@ -1,0 +1,20 @@
+{% comment %}
+  plantillas/_barra_general.html
+  Barra superior fuera del panel (páginas de error y, más adelante, el portal público):
+  logo y el menú del usuario con el tema. Sin menú lateral.
+{% endcomment %}
+<nav class="navbar navbar-expand-md mb-4 barra-general" data-bs-theme="dark" aria-label="Principal">
+  <div class="container">
+    <a class="navbar-brand marca" href="{% url 'inicio' %}">{% include "_marca.html" %}</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            data-bs-target="#menu" aria-controls="menu" aria-expanded="false"
+            aria-label="Mostrar menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        {% include "_menu_usuario.html" %}
+      </ul>
+    </div>
+  </div>
+</nav>
