@@ -2,6 +2,7 @@
   plantillas/panel/_filas.html
   Tarjetas de la lista de noticias. La devuelve VistaListadoNoticias por AJAX (bloques de 15).
   La miniatura es la primera foto (fotos ya viene con prefetch_related, sin consultas extra).
+  noticia.editable lo marca la vista: el redactor solo edita y publica las suyas.
 {% endcomment %}
 {% for noticia in noticias %}
   <article class="fila-noticia{% if not noticia.publicada %} es-borrador{% endif %}">
@@ -29,16 +30,22 @@
     </div>
 
     <div class="fila-noticia-acciones">
-      <div class="form-check form-switch m-0">
-        <input class="form-check-input interruptor-estado" type="checkbox" role="switch"
-               id="estado-{{ noticia.pk }}" data-url="{% url 'panel:estado' noticia.pk %}"
-               {% if noticia.publicada %}checked{% endif %}>
-        <label class="form-check-label small" for="estado-{{ noticia.pk }}">Publicada</label>
-      </div>
-      <a href="{% url 'panel:editar' noticia.pk %}" class="btn btn-sm btn-outline-primary"
-         aria-label="Editar «{{ noticia.titulo }}»">
-        <i class="bi bi-pencil"></i> Editar
-      </a>
+      {% if noticia.editable %}
+        <div class="form-check form-switch m-0">
+          <input class="form-check-input interruptor-estado" type="checkbox" role="switch"
+                 id="estado-{{ noticia.pk }}" data-url="{% url 'panel:estado' noticia.pk %}"
+                 {% if noticia.publicada %}checked{% endif %}>
+          <label class="form-check-label small" for="estado-{{ noticia.pk }}">Publicada</label>
+        </div>
+        <a href="{% url 'panel:editar' noticia.pk %}" class="btn btn-sm btn-outline-primary"
+           aria-label="Editar «{{ noticia.titulo }}»">
+          <i class="bi bi-pencil"></i> Editar
+        </a>
+      {% else %}
+        <span class="small text-body-secondary" title="Solo quien la creó o un administrador puede editarla">
+          <i class="bi bi-lock"></i> {% if noticia.autor %}De {{ noticia.autor.get_username }}{% else %}Solo administradores{% endif %}
+        </span>
+      {% endif %}
     </div>
   </article>
 {% endfor %}

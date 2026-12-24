@@ -1,0 +1,6 @@
+{% comment %}
+  plantillas/cuentas/_menu.html
+  Enlaces de la app cuentas en el menú lateral (_menu_panel.html), dentro de Administración.
+{% endcomment %}
+{% url 'cuentas:lista_usuarios' as url_usuarios %}
+{% include "_enlace_menu.html" with url=url_usuarios texto="Usuarios" icono="people" %}

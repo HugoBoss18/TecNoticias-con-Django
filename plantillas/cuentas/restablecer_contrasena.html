@@ -1,0 +1,23 @@
+<!-- plantillas/cuentas/restablecer_contrasena.html -->
+{% extends "_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}Restablecer contraseña · Tec Noticias{% endblock titulo %}
+{% block encabezado %}Restablecer contraseña{% endblock encabezado %}
+{% block subtitulo %}{{ usuario_editado.username }}{% endblock subtitulo %}
+
+{% block contenido %}
+  <div class="row">
+    <div class="col-lg-7">
+      <form method="post" class="caja" novalidate>
+        {% csrf_token %}
+        <h2 class="caja-titulo"><i class="bi bi-key" aria-hidden="true"></i> Nueva contraseña para {{ usuario_editado.username }}</h2>
+        {{ form|crispy }}
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a href="{% url 'cuentas:editar_usuario' usuario_editado.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">Guardar contraseña</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock contenido %}

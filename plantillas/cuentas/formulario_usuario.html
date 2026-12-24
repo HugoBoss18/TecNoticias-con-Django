@@ -1,0 +1,49 @@
+<!-- plantillas/cuentas/formulario_usuario.html -->
+{% extends "_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}{% if usuario_editado %}Editar usuario{% else %}Nuevo usuario{% endif %} · Tec Noticias{% endblock titulo %}
+{% block encabezado %}{% if usuario_editado %}Editar usuario{% else %}Nuevo usuario{% endif %}{% endblock encabezado %}
+{% block subtitulo %}{% if usuario_editado %}{{ usuario_editado.username }}{% else %}Crea una cuenta para el panel{% endif %}{% endblock subtitulo %}
+
+{% block contenido %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <form method="post" class="caja" novalidate>
+        {% csrf_token %}
+        <h2 class="caja-titulo"><i class="bi bi-person" aria-hidden="true"></i> Datos de la cuenta</h2>
+        {{ form|crispy }}
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a href="{% url 'cuentas:lista_usuarios' %}" class="btn btn-outline-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">
+            {% if usuario_editado %}Guardar cambios{% else %}Crear usuario{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="columna-ajustes">
+        <section class="caja" aria-labelledby="titulo-roles">
+          <h2 class="caja-titulo" id="titulo-roles"><i class="bi bi-shield-check" aria-hidden="true"></i> Roles</h2>
+          <dl class="mb-0 small">
+            <dt>Administrador</dt>
+            <dd>Edita, publica y elimina todas las noticias. Maneja categorías, usuarios y roles, y entra al admin de Django.</dd>
+            <dt>Redactor</dt>
+            <dd class="mb-0">Crea y publica noticias. Ve todas en la lista, pero solo edita, publica o elimina las suyas.</dd>
+          </dl>
+        </section>
+
+        {% if usuario_editado and usuario_editado.pk != user.pk %}
+          <section class="caja" aria-labelledby="titulo-contrasena">
+            <h2 class="caja-titulo" id="titulo-contrasena"><i class="bi bi-key" aria-hidden="true"></i> Contraseña</h2>
+            <p class="small text-body-secondary">Si olvidó su contraseña, ponle una nueva y compártesela en persona.</p>
+            <a href="{% url 'cuentas:restablecer_contrasena' usuario_editado.pk %}" class="btn btn-sm btn-outline-primary">
+              Restablecer contraseña
+            </a>
+          </section>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock contenido %}

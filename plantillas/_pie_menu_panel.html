@@ -8,10 +8,10 @@
     <span class="avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span>
     <div class="small lh-sm min-w-0">
       <div class="fw-semibold text-white text-truncate">{{ user.get_full_name|default:user.get_username }}</div>
-      <div class="text-white-50">{% if user.is_superuser %}Administrador{% else %}Editor{% endif %}</div>
+      <div class="text-white-50">{% if user.es_administrador %}Administrador{% else %}Redactor{% endif %}</div>
     </div>
   </div>
-  <a class="btn btn-sm btn-outline-light w-100 mb-2" href="{% url 'admin:password_change' %}">
+  <a class="btn btn-sm btn-outline-light w-100 mb-2" href="{% url 'cuentas:cambiar_contrasena' %}">
     <i class="bi bi-key"></i> Cambiar contraseña
   </a>
   <form method="post" action="{% url 'cuentas:salir' %}"

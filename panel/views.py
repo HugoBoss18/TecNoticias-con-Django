@@ -14,7 +14,7 @@ from noticias.limpieza import limpiar_html
 from noticias.models import Noticia
 
 from .forms import FormularioCreditos, FormularioFiltro, FormularioNoticia, MAX_IMAGENES, validar_imagenes
-from .mixins import PersonalMixin
+from .mixins import PersonalMixin, noticia_editable
 from .services import (
     buscar_noticias, eliminar_noticia, guardar_noticia, pagina_de_noticias, resumen_noticias,
 )
@@ -53,6 +53,8 @@ class VistaListadoNoticias(PersonalMixin, View):
 
         datos = formulario.cleaned_data
         pagina = pagina_de_noticias(buscar_noticias(datos), datos["offset"] or 0)
+        for noticia in pagina["noticias"]:
+            noticia.editable = request.user.puede_editar(noticia)
         html = render_to_string("panel/_filas.html", {"noticias": pagina["noticias"]}, request=request)
         return JsonResponse({
             "html": html,
@@ -63,12 +65,15 @@ class VistaListadoNoticias(PersonalMixin, View):
 
 
 class VistaCambiarEstado(PersonalMixin, View):
-    """POST por AJAX: publica o pasa a borrador una noticia (interruptor de la lista)."""
+    """POST por AJAX: publica o pasa a borrador una noticia (interruptor de la lista).
+
+    El redactor solo puede cambiar las suyas (403 si no).
+    """
 
     http_method_names = ["post"]
 
     def post(self, request, *args, **kwargs):
-        noticia = get_object_or_404(Noticia, pk=kwargs["pk"])
+        noticia = noticia_editable(request.user, get_object_or_404(Noticia, pk=kwargs["pk"]))
         noticia.publicada = not noticia.publicada
         noticia.save(update_fields=["publicada", "actualizada"])
         return JsonResponse({"publicada": noticia.publicada})
@@ -83,7 +88,8 @@ class VistaPublicador(PersonalMixin, TemplateView):
 
     def get_noticia(self):
         if "pk" in self.kwargs:
-            return get_object_or_404(Noticia.objects.prefetch_related("fotos"), pk=self.kwargs["pk"])
+            noticia = get_object_or_404(Noticia.objects.prefetch_related("fotos"), pk=self.kwargs["pk"])
+            return noticia_editable(self.request.user, noticia)
         return None
 
     def get_context_data(self, **kwargs):
@@ -136,7 +142,9 @@ class VistaGuardarNoticia(PersonalMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, *args, **kwargs):
-        noticia = get_object_or_404(Noticia, pk=kwargs["pk"]) if "pk" in kwargs else None
+        noticia = None
+        if "pk" in kwargs:
+            noticia = noticia_editable(request.user, get_object_or_404(Noticia, pk=kwargs["pk"]))
         formulario = FormularioNoticia(request.POST, instance=noticia)
 
         archivos = request.FILES.getlist("imagenes")
@@ -172,7 +180,7 @@ class VistaEliminarNoticia(PersonalMixin, View):
     http_method_names = ["post"]
 
     def post(self, request, *args, **kwargs):
-        noticia = get_object_or_404(Noticia, pk=kwargs["pk"])
+        noticia = noticia_editable(request.user, get_object_or_404(Noticia, pk=kwargs["pk"]))
         titulo = noticia.titulo
         eliminar_noticia(noticia)
         messages.success(request, f"Eliminamos «{titulo}».")

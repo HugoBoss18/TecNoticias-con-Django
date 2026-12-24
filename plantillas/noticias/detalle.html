@@ -9,7 +9,9 @@
     <a href="{% url 'noticias:portada' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Todas las noticias</a>
     {% if user.is_staff %}
       <div class="d-flex gap-2">
-        <a href="{% url 'panel:editar' noticia.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i> Editar noticia</a>
+        {% if puede_editar %}
+          <a href="{% url 'panel:editar' noticia.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i> Editar noticia</a>
+        {% endif %}
         <a href="{% url 'panel:inicio' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-speedometer2"></i> Ir al panel</a>
       </div>
     {% endif %}

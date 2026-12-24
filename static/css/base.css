@@ -1116,3 +1116,26 @@ body {
   color: var(--bs-secondary-color);
   border-top: var(--bs-border-width) solid var(--bs-border-color);
 }
+
+/* ---------------------------------------------------------------------------
+   Usuarios (plantillas/cuentas/).
+   --------------------------------------------------------------------------- */
+.tabla-usuarios th:first-child,
+.tabla-usuarios td:first-child {
+  padding-left: 1.1rem;
+}
+
+.tabla-usuarios th:last-child,
+.tabla-usuarios td:last-child {
+  padding-right: 1.1rem;
+}
+
+.etiqueta-rol-admin {
+  background-color: var(--tn-azul);
+  color: #fff;
+  font-weight: 600;
+}
+
+.usuario-inactivo td {
+  color: var(--bs-secondary-color);
+}

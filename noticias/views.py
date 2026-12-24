@@ -64,4 +64,6 @@ class VistaDetalleNoticia(DetailView):
         context["portada"] = fotos[0] if fotos else None
         context["galeria"] = fotos[1:]
         context["anterior"], context["siguiente"] = vecinas(self.object)
+        usuario = self.request.user
+        context["puede_editar"] = usuario.is_authenticated and usuario.is_staff and usuario.puede_editar(self.object)
         return context

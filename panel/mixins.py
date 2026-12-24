@@ -22,3 +22,19 @@ class PersonalMixin(LoginRequiredMixin):
         context = super().get_context_data(**kwargs)
         context["en_panel"] = True
         return context
+
+
+class AdministradorMixin(PersonalMixin):
+    """Como PersonalMixin, pero solo para administradores (usuarios y roles). Redactor: 403."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and request.user.is_staff and not request.user.es_administrador:
+            raise PermissionDenied
+        return super().dispatch(request, *args, **kwargs)
+
+
+def noticia_editable(usuario, noticia):
+    """Lanza 403 si el usuario no puede editar, publicar o eliminar esa noticia."""
+    if not usuario.puede_editar(noticia):
+        raise PermissionDenied
+    return noticia

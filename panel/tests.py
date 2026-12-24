@@ -12,7 +12,8 @@ class PruebasPanel(TestCase):
     @classmethod
     def setUpTestData(cls):
         Usuario = get_user_model()
-        cls.personal = Usuario.objects.create_user("editor", password="clave-larga-123", is_staff=True)
+        cls.personal = Usuario.objects.create_user("editor", password="clave-larga-123", is_staff=True,
+                                                   rol=Usuario.Rol.ADMINISTRADOR)
         cls.normal = Usuario.objects.create_user("lector", password="clave-larga-123")
         for i in range(20):
             Noticia.objects.create(

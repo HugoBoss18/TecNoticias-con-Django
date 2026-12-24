@@ -1,0 +1,23 @@
+<!-- plantillas/cuentas/cambiar_contrasena.html -->
+{% extends "_base.html" %}
+{% load crispy_forms_tags %}
+
+{% block titulo %}Cambiar contraseña · Tec Noticias{% endblock titulo %}
+{% block encabezado %}Cambiar contraseña{% endblock encabezado %}
+{% block subtitulo %}Tu cuenta: {{ user.get_username }}{% endblock subtitulo %}
+
+{% block contenido %}
+  <div class="row">
+    <div class="col-lg-7">
+      <form method="post" class="caja" novalidate>
+        {% csrf_token %}
+        <h2 class="caja-titulo"><i class="bi bi-key" aria-hidden="true"></i> Contraseña</h2>
+        {{ form|crispy }}
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a href="{% url 'panel:inicio' %}" class="btn btn-outline-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">Cambiar contraseña</button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock contenido %}

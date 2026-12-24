@@ -22,7 +22,7 @@ def resumen_noticias():
 
 def buscar_noticias(datos):
     """Aplica los filtros ya validados (FormularioFiltro.cleaned_data) y devuelve el queryset."""
-    queryset = Noticia.objects.select_related("categoria").prefetch_related("fotos")
+    queryset = Noticia.objects.select_related("categoria", "autor").prefetch_related("fotos")
 
     texto = (datos.get("texto") or "").strip()
     if texto:
