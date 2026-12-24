@@ -1,0 +1,93 @@
+<!-- plantillas/noticias/detalle.html -->
+{% extends "_base.html" %}
+{% load static noticias_extras %}
+
+{% block titulo %}{{ noticia.titulo }} · Tec Noticias{% endblock titulo %}
+
+{% block contenido %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a href="{% url 'noticias:portada' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Todas las noticias</a>
+    {% if user.is_staff %}
+      <div class="d-flex gap-2">
+        <a href="{% url 'panel:editar' noticia.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-pencil"></i> Editar noticia</a>
+        <a href="{% url 'panel:inicio' %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-speedometer2"></i> Ir al panel</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <article class="caja vista-previa" data-visor-grupo>
+    <div class="vista-previa-meta">
+      <time datetime="{{ noticia.fecha|date:'Y-m-d' }}">{{ noticia.fecha|date:"j \d\e F \d\e Y"|lower|default:"Sin fecha" }}</time>
+      {% if noticia.categoria %}<span class="badge rounded-pill etiqueta-categoria">{{ noticia.categoria }}</span>{% endif %}
+    </div>
+    <h1 class="vista-previa-titulo">{{ noticia.titulo }}</h1>
+    {% if noticia.introduccion %}
+      <p class="vista-previa-intro">{{ noticia.introduccion|striptags }}</p>
+    {% endif %}
+
+    {% if portada %}
+      <figure class="vista-previa-portada">
+        {% if portada.existe_archivo %}
+          <a href="{{ portada.imagen.url }}" data-visor-foto data-visor-descripcion="{{ portada.pie }}">
+            <img src="{{ portada.imagen.url }}" alt="{{ portada.pie }}">
+          </a>
+        {% endif %}
+        {% if portada.pie %}<figcaption>{{ portada.pie }}</figcaption>{% endif %}
+      </figure>
+    {% endif %}
+
+    <div class="vista-previa-contenido">{{ noticia.contenido|limpiar }}</div>
+
+    {% if galeria %}
+      <section aria-labelledby="titulo-galeria">
+        <h2 class="h5 mt-4" id="titulo-galeria">Galería</h2>
+        <div class="vista-previa-galeria">
+          {% for foto in galeria %}
+            <figure>
+              {% if foto.existe_archivo %}
+                <a href="{{ foto.imagen.url }}" data-visor-foto data-visor-descripcion="{{ foto.pie }}">
+                  <img src="{{ foto.imagen.url }}" alt="{{ foto.pie }}" loading="lazy">
+                </a>
+              {% else %}
+                <span class="galeria-sin-archivo"><i class="bi bi-image" aria-hidden="true"></i></span>
+              {% endif %}
+              {% if foto.pie %}<figcaption>{{ foto.pie }}</figcaption>{% endif %}
+            </figure>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if noticia.edicion or noticia.redaccion or noticia.fotografia or noticia.webmaster %}
+      <dl class="vista-previa-creditos">
+        {% if noticia.edicion %}<dt>Edición</dt><dd>{{ noticia.edicion }}</dd>{% endif %}
+        {% if noticia.redaccion %}<dt>Redacción</dt><dd>{{ noticia.redaccion }}</dd>{% endif %}
+        {% if noticia.fotografia %}<dt>Fotografía</dt><dd>{{ noticia.fotografia }}</dd>{% endif %}
+        {% if noticia.webmaster %}<dt>Webmaster</dt><dd>{{ noticia.webmaster }}</dd>{% endif %}
+      </dl>
+    {% endif %}
+  </article>
+
+  {% if anterior or siguiente %}
+    <nav class="navegacion-noticias" aria-label="Otras noticias">
+      {% if anterior %}
+        <a class="navegacion-noticia" href="{% url 'noticias:detalle' anterior.pk %}">
+          <span class="small text-body-secondary"><i class="bi bi-arrow-left"></i> Anterior</span>
+          <span class="fw-semibold">{{ anterior.titulo }}</span>
+        </a>
+      {% else %}<span></span>{% endif %}
+      {% if siguiente %}
+        <a class="navegacion-noticia text-end" href="{% url 'noticias:detalle' siguiente.pk %}">
+          <span class="small text-body-secondary">Siguiente <i class="bi bi-arrow-right"></i></span>
+          <span class="fw-semibold">{{ siguiente.titulo }}</span>
+        </a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
+  {% include "noticias/_visor_fotos.html" %}
+{% endblock contenido %}
+
+{% block scripts %}
+  <script src="{% static 'js/portal.js' %}"></script>
+{% endblock scripts %}

@@ -1,18 +1,30 @@
 {% comment %}
   plantillas/_barra_general.html
-  Barra superior fuera del panel (páginas de error y, más adelante, el portal público):
-  logo y el menú del usuario con el tema. Sin menú lateral.
+  Barra superior del portal público y de las páginas de error: logo, enlaces a Noticias y
+  Acerca de, y el menú del usuario con el tema. Sin menú lateral.
 {% endcomment %}
 <nav class="navbar navbar-expand-md mb-4 barra-general" data-bs-theme="dark" aria-label="Principal">
   <div class="container">
-    <a class="navbar-brand marca" href="{% url 'inicio' %}">{% include "_marca.html" %}</a>
+    <a class="navbar-brand marca" href="{% url 'noticias:portada' %}">{% include "_marca.html" %}</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
             data-bs-target="#menu" aria-controls="menu" aria-expanded="false"
             aria-label="Mostrar menú">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="menu">
-      <ul class="navbar-nav ms-auto">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          {% url 'noticias:portada' as url_portada %}
+          <a class="nav-link{% if request.path == url_portada %} active{% endif %}"
+             {% if request.path == url_portada %}aria-current="page"{% endif %} href="{{ url_portada }}">Noticias</a>
+        </li>
+        <li class="nav-item">
+          {% url 'paginas:acerca' as url_acerca %}
+          <a class="nav-link{% if request.path == url_acerca %} active{% endif %}"
+             {% if request.path == url_acerca %}aria-current="page"{% endif %} href="{{ url_acerca }}">Acerca de</a>
+        </li>
+      </ul>
+      <ul class="navbar-nav">
         {% include "_menu_usuario.html" %}
       </ul>
     </div>

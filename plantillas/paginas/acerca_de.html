@@ -1,0 +1,9 @@
+<!-- plantillas/paginas/acerca_de.html -->
+{% extends "_base.html" %}
+
+{% block titulo %}Acerca de · Tec Noticias{% endblock titulo %}
+
+{% block contenido %}
+  <h1 class="portal-titulo text-center mb-3">Acerca de</h1>
+  {% include "paginas/_acerca_contenido.html" %}
+{% endblock contenido %}

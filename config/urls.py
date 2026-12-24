@@ -9,6 +9,7 @@ urlpatterns = [
     path("cuentas/", include("cuentas.urls")),
     path("panel/", include("panel.urls")),
     path("", include("paginas.urls")),
+    path("", include("noticias.urls")),
 ]
 
 # En desarrollo, Django sirve las imágenes subidas (media/)

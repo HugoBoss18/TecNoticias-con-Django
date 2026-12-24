@@ -1,9 +1,9 @@
 # paginas/views.py
-from django.views.generic import RedirectView
+# Páginas sueltas del sitio. La portada vive en la app noticias.
+from django.views.generic import TemplateView
 
 
-class VistaInicio(RedirectView):
-    """Temporal: mientras no existe el portal público (paso 4c), la raíz lleva al panel."""
+class VistaAcercaDe(TemplateView):
+    """«Acerca de» en el portal público (la versión del panel está en panel/views.py)."""
 
-    pattern_name = "panel:inicio"
-    permanent = False
+    template_name = "paginas/acerca_de.html"

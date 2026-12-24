@@ -1,0 +1,48 @@
+{% load static %}
+{% comment %}
+  plantillas/paginas/_acerca_contenido.html
+  Contenido de «Acerca de». Lo incluyen paginas/acerca_de.html (portal) y panel/acerca.html (panel).
+  Mismo texto que la versión de producción. La lista «¿Qué puedes hacer?» solo sale
+  en el panel (mostrar_funciones=True), porque es para quien administra las noticias.
+{% endcomment %}
+<article class="caja acerca">
+  <header class="acerca-encabezado">
+    <img src="{% static 'img/teclogo180.webp' %}" alt="Logo del Instituto Tecnológico de La Laguna"
+         class="acerca-logo" width="72" height="72">
+    <h2 class="acerca-titulo">Acerca del Sistema</h2>
+    <p class="text-body-secondary mb-0">Plataforma de gestión de contenidos informativos</p>
+  </header>
+
+  <div class="acerca-contenido">
+    <p>
+      <strong>Tec Noticias</strong> es la plataforma del <strong>Instituto Tecnológico de La Laguna</strong>
+      para redactar, administrar y publicar noticias e información institucional, y ponerla al alcance
+      de toda la comunidad tecnológica.
+    </p>
+
+    <p>
+      Esta versión es una actualización integral del sistema anterior, con mejoras en seguridad,
+      rendimiento, organización del código y experiencia de usuario, pensada para ser más moderna,
+      estable y fácil de mantener.
+    </p>
+
+    {% if mostrar_funciones %}
+    <section aria-labelledby="acerca-funciones">
+      <h3 class="h5" id="acerca-funciones">¿Qué puedes hacer?</h3>
+      <ul class="acerca-lista">
+        <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Redactar noticias con editor de texto enriquecido</li>
+        <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Subir imágenes y agregar pies de foto</li>
+        <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Destacar la noticia más reciente en la portada</li>
+        <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Registrar los datos de redacción de cada nota</li>
+        <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Revisar una vista previa antes de publicar</li>
+        <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Usar el sistema en computadora, tablet o celular</li>
+      </ul>
+    </section>
+    {% endif %}
+
+    <footer class="acerca-creditos">
+      <p class="mb-1">Hecha por <strong>Hugo Montaña</strong> y <strong>José González</strong> · {% now "Y" %}</p>
+      <p class="mb-0">Instituto Tecnológico de La Laguna</p>
+    </footer>
+  </div>
+</article>

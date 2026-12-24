@@ -1,0 +1,29 @@
+{% comment %}
+  plantillas/noticias/_tarjeta.html
+  Tarjeta de una noticia en el portal. Toda la tarjeta es el enlace (stretched-link).
+  Parámetros: noticia, destacada y es_primera (si las dos se cumplen, sale en grande).
+  La portada es la primera foto (fotos viene con prefetch_related, sin consultas extra).
+{% endcomment %}
+<article class="tarjeta-noticia{% if destacada and es_primera %} destacada{% endif %}">
+  {% with foto=noticia.fotos.all.0 %}
+    <div class="tarjeta-noticia-foto">
+      {% if foto and foto.existe_archivo %}
+        <img src="{{ foto.imagen.url }}" alt="" loading="lazy">
+      {% else %}
+        <i class="bi bi-newspaper" aria-hidden="true"></i>
+      {% endif %}
+    </div>
+  {% endwith %}
+  <div class="tarjeta-noticia-cuerpo">
+    <div class="tarjeta-noticia-meta">
+      <time datetime="{{ noticia.fecha|date:'Y-m-d' }}">{{ noticia.fecha|date:"j \d\e F \d\e Y"|lower|default:"Sin fecha" }}</time>
+      {% if noticia.categoria %}<span class="badge rounded-pill etiqueta-categoria">{{ noticia.categoria }}</span>{% endif %}
+    </div>
+    <h2 class="tarjeta-noticia-titulo">
+      <a class="stretched-link" href="{% url 'noticias:detalle' noticia.pk %}">{{ noticia.titulo }}</a>
+    </h2>
+    {% if noticia.introduccion %}
+      <p class="tarjeta-noticia-intro">{{ noticia.introduccion|striptags|truncatewords:35 }}</p>
+    {% endif %}
+  </div>
+</article>

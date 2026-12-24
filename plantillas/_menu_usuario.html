@@ -1,8 +1,8 @@
 {% comment %}
   plantillas/_menu_usuario.html
   Menú del usuario (o de visitante) en el extremo derecho de la barra superior. Lo
-  incluyen _barra_general.html y _barra_panel.html. El selector de tema vive aquí dentro;
-  el visitante tiene su propio desplegable «Tema».
+  incluye _barra_general.html. El visitante solo ve el desplegable «Tema»: el portal no
+  muestra «Iniciar sesión» (el panel está en /cuentas/entrar/), igual que el sistema original.
 {% endcomment %}
 {% if user.is_authenticated %}
   <li class="nav-item dropdown">
@@ -37,8 +37,5 @@
     <ul class="dropdown-menu dropdown-menu-end">
       {% include "_selector_tema.html" with sufijo="visitante" %}
     </ul>
-  </li>
-  <li class="nav-item">
-    <a class="nav-link" href="{% url 'cuentas:entrar' %}">Iniciar sesión</a>
   </li>
 {% endif %}

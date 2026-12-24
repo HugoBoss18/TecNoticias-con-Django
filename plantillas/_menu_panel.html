@@ -12,6 +12,10 @@
   {% include "_enlace_menu.html" with url=url_nueva texto="Nueva noticia" icono="plus-circle" %}
   {% url 'admin:noticias_categoria_changelist' as url_categorias %}
   {% include "_enlace_menu.html" with url=url_categorias texto="Categorías" icono="tags" %}
+  {% url 'noticias:portada' as url_portal %}
+  {% include "_enlace_menu.html" with url=url_portal texto="Ver el portal" icono="box-arrow-up-right" %}
+  {% url 'panel:acerca' as url_acerca %}
+  {% include "_enlace_menu.html" with url=url_acerca texto="Acerca de" icono="info-circle" %}
 </ul>
 
 {% if user.is_superuser %}

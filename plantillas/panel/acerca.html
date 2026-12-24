@@ -1,0 +1,10 @@
+<!-- plantillas/panel/acerca.html -->
+{% extends "_base.html" %}
+
+{% block titulo %}Acerca de · Tec Noticias{% endblock titulo %}
+{% block encabezado %}Acerca de{% endblock encabezado %}
+{% block subtitulo %}Información del sistema{% endblock subtitulo %}
+
+{% block contenido %}
+  {% include "paginas/_acerca_contenido.html" with mostrar_funciones=True %}
+{% endblock contenido %}

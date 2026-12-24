@@ -179,6 +179,12 @@ class VistaEliminarNoticia(PersonalMixin, View):
         return redirect("panel:inicio")
 
 
+class VistaAcercaDePanel(PersonalMixin, TemplateView):
+    """«Acerca de» dentro del panel, con el menú lateral (como en el sistema original)."""
+
+    template_name = "panel/acerca.html"
+
+
 class VistaGuardarCreditos(PersonalMixin, View):
     """POST por AJAX: guarda los datos de redacción como predeterminados del usuario."""
 

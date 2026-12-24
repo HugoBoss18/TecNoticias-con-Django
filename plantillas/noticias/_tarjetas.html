@@ -1,0 +1,8 @@
+{% comment %}
+  plantillas/noticias/_tarjetas.html
+  Bloque de tarjetas del portal. Lo usan la portada (primer bloque) y VistaBuscarNoticias (AJAX).
+  Parámetros: noticias, destacar (la primera sale en grande).
+{% endcomment %}
+{% for noticia in noticias %}
+  {% include "noticias/_tarjeta.html" with destacada=destacar es_primera=forloop.first %}
+{% endfor %}

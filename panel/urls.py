@@ -2,7 +2,7 @@
 from django.urls import path
 
 from .views import (
-    VistaCambiarEstado, VistaEliminarNoticia, VistaGuardarCreditos, VistaGuardarNoticia,
+    VistaAcercaDePanel, VistaCambiarEstado, VistaEliminarNoticia, VistaGuardarCreditos, VistaGuardarNoticia,
     VistaListadoNoticias, VistaPanelNoticias, VistaPrevisualizar, VistaPublicador,
 )
 
@@ -20,4 +20,5 @@ urlpatterns = [
     path("noticias/<int:pk>/eliminar/", VistaEliminarNoticia.as_view(), name="eliminar"),
     path("noticias/previsualizar/", VistaPrevisualizar.as_view(), name="previsualizar"),
     path("creditos/", VistaGuardarCreditos.as_view(), name="creditos"),
+    path("acerca/", VistaAcercaDePanel.as_view(), name="acerca"),
 ]

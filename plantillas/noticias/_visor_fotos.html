@@ -1,0 +1,24 @@
+{% comment %}
+  plantillas/noticias/_visor_fotos.html
+  Modal para ver las fotos en grande (como el visor del taller). Lo abre static/js/portal.js
+  al hacer clic en un enlace con data-visor-foto; se mueve con las flechas o los botones.
+  Sin JavaScript, el enlace abre la foto directamente.
+{% endcomment %}
+<div class="modal fade" id="visor-fotos" tabindex="-1" aria-labelledby="visor-fotos-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-6" id="visor-fotos-titulo">Foto <span data-visor-posicion></span></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img class="visor-fotos-imagen img-fluid" data-visor-imagen src="" alt="">
+        <p class="small text-body-secondary mt-2 mb-0" data-visor-descripcion></p>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-outline-secondary" data-visor-anterior><i class="bi bi-chevron-left"></i> Anterior</button>
+        <button type="button" class="btn btn-outline-secondary" data-visor-siguiente>Siguiente <i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>

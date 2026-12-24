@@ -1,0 +1,64 @@
+<!-- plantillas/noticias/portada.html -->
+{% extends "_base.html" %}
+{% load static %}
+
+{% block titulo %}Tec Noticias · Instituto Tecnológico de La Laguna{% endblock titulo %}
+
+{% block contenido %}
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="portal-titulo mb-1">Noticias</h1>
+      <p class="text-body-secondary mb-0">Lo que pasa en el Instituto Tecnológico de La Laguna.</p>
+    </div>
+    {% if user.is_staff %}
+      <a class="btn btn-outline-primary" href="{% url 'panel:inicio' %}"><i class="bi bi-speedometer2"></i> Ir al panel</a>
+    {% endif %}
+  </div>
+
+  {# Sin JavaScript se ve el primer bloque; buscar y cargar más necesitan static/js/portal.js. #}
+  <form id="busqueda" class="caja mb-4" role="search" novalidate>
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-lg-6">
+        <label class="form-label small fw-semibold" for="{{ formulario.texto.id_for_label }}">{{ formulario.texto.label }}</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+          {{ formulario.texto }}
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="form-label small fw-semibold" for="{{ formulario.desde.id_for_label }}">{{ formulario.desde.label }}</label>
+        {{ formulario.desde }}
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <label class="form-label small fw-semibold" for="{{ formulario.hasta.id_for_label }}">{{ formulario.hasta.label }}</label>
+        {{ formulario.hasta }}
+      </div>
+      <div class="col-12 col-md-4 col-lg-2">
+        <button type="reset" class="btn btn-outline-secondary w-100"><i class="bi bi-x-lg"></i> Limpiar</button>
+      </div>
+    </div>
+  </form>
+
+  <p class="small text-body-secondary" id="conteo" aria-live="polite"></p>
+  <div class="alert alert-danger d-none" id="error" role="alert"></div>
+
+  <div class="portal-grid" id="tarjetas" data-url="{% url 'noticias:buscar' %}"
+       data-siguiente="{{ siguiente }}" data-hay-mas="{{ hay_mas|yesno:'1,0' }}">
+    {% include "noticias/_tarjetas.html" %}
+  </div>
+
+  <div class="caja-vacia {% if total %}d-none{% endif %}" id="vacio">
+    <i class="bi bi-newspaper" aria-hidden="true"></i>
+    <p class="fw-semibold mb-1">No encontramos noticias</p>
+    <p class="small text-body-secondary mb-0">Prueba con otras palabras o cambia las fechas.</p>
+  </div>
+  <div class="text-center py-4 d-none" id="cargando">
+    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando…</span></div>
+  </div>
+  <p class="text-center small text-body-secondary py-3 {% if hay_mas or not total %}d-none{% endif %}" id="fin">No hay más noticias.</p>
+  <div id="centinela" aria-hidden="true"></div>
+{% endblock contenido %}
+
+{% block scripts %}
+  <script src="{% static 'js/portal.js' %}"></script>
+{% endblock scripts %}
