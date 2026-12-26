@@ -14,6 +14,16 @@
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
 </head>
 <body>
+  {# Solo Internet Explorer tiene document.documentMode: los demás navegadores no escriben nada. #}
+  <script>
+    if (document.documentMode) {
+      document.write(
+        '<div role="alert" style="padding: 16px; background: #fef3c7; color: #92400e; border-bottom: 3px solid #d97706; font-family: Arial, sans-serif; font-size: 16px; text-align: center;">' +
+        '<strong>Tu navegador no es compatible con este sitio.</strong> ' +
+        'Para ver las noticias correctamente, usa Firefox o Google Chrome.</div>'
+      );
+    }
+  </script>
   {% block cuerpo %}
   {% if not en_panel %}
     {% include "_barra_general.html" %}

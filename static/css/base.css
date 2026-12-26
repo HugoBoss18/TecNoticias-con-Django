@@ -125,7 +125,12 @@ body {
 
 /* La opción de tema activa lleva una marca además del color, para no depender solo de él. */
 .opcion-tema.active::after {
-  content: " ✓";
+  /* bi-check-lg de Bootstrap Icons: no depende de las fuentes del sistema (Windows 7). */
+  content: "\f633";
+  margin-left: 0.25rem;
+  font-family: "bootstrap-icons";
+  line-height: 1;
+  vertical-align: -0.125em;
 }
 
 /* ---------------------------------------------------------------------------

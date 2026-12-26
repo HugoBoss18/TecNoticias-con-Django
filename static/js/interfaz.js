@@ -121,7 +121,7 @@
   }
 
   // --- Menú del panel (offcanvas-lg debajo de lg) -----------------------------
-  // Bootstrap ya lo cierra con Esc y con el botón ✕. Aquí se cierra también al elegir
+  // Bootstrap ya lo cierra con Esc y con el botón de cerrar. Aquí se cierra también al elegir
   // un enlace: data-bs-dismiss en un <a> cancelaría la navegación, por eso va en JS.
   var menuPanel = document.getElementById("menu-panel");
 
