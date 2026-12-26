@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from noticias.models import Noticia
+from noticias.models import Categoria, Noticia
 
 
 class PruebasPanel(TestCase):
@@ -106,3 +106,47 @@ class PruebasPublicador(TestCase):
         self.assertIn("titulo", errores)
         self.assertIn("contenido", errores)
         self.assertFalse(Noticia.objects.exists())
+
+
+class PruebasCategorias(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        Usuario = get_user_model()
+        cls.admin = Usuario.objects.create_user("admin", password="clave-larga-123", is_staff=True,
+                                                rol=Usuario.Rol.ADMINISTRADOR)
+        cls.redactor = Usuario.objects.create_user("redactor", password="clave-larga-123", is_staff=True)
+        cls.categoria = Categoria.objects.create(nombre="Deportes", slug="deportes")
+        cls.noticia = Noticia.objects.create(titulo="Torneo", fecha=datetime.date(2026, 12, 1), categoria=cls.categoria)
+
+    def test_redactor_no_maneja_categorias(self):
+        self.client.force_login(self.redactor)
+        for nombre in ("lista_categorias", "nueva_categoria"):
+            self.assertEqual(self.client.get(reverse(f"panel:{nombre}")).status_code, 403)
+        for nombre in ("editar_categoria", "eliminar_categoria"):
+            url = reverse(f"panel:{nombre}", args=[self.categoria.pk])
+            self.assertEqual(self.client.post(url, {"nombre": "Otra"}).status_code, 403)
+        self.categoria.refresh_from_db()
+        self.assertEqual(self.categoria.nombre, "Deportes")
+
+    def test_admin_crea_edita_y_elimina(self):
+        self.client.force_login(self.admin)
+        lista = reverse("panel:lista_categorias")
+        self.assertEqual(self.client.get(lista).context["categorias"][0].total_noticias, 1)
+
+        nueva = reverse("panel:nueva_categoria")
+        self.assertRedirects(self.client.post(nueva, {"nombre": "Vinculación académica", "slug": ""}), lista)
+        creada = Categoria.objects.get(slug="vinculacion-academica")
+        # Nombre y slug (también el generado) no se repiten.
+        errores = self.client.post(nueva, {"nombre": "Deportes", "slug": ""}).context["form"].errors
+        self.assertEqual(set(errores), {"nombre", "slug"})
+
+        self.client.post(reverse("panel:editar_categoria", args=[creada.pk]), {"nombre": "Vinculación", "slug": "vinculacion"})
+        creada.refresh_from_db()
+        self.assertEqual((creada.nombre, creada.slug), ("Vinculación", "vinculacion"))
+
+        eliminar = reverse("panel:eliminar_categoria", args=[self.categoria.pk])
+        self.assertEqual(self.client.get(eliminar).status_code, 405)
+        self.assertRedirects(self.client.post(eliminar), lista)
+        self.assertFalse(Categoria.objects.filter(pk=self.categoria.pk).exists())
+        self.noticia.refresh_from_db()
+        self.assertIsNone(self.noticia.categoria)

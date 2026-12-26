@@ -1,8 +1,9 @@
 # panel/forms.py
 from django import forms
 from django.utils.html import strip_tags
+from django.utils.text import slugify
 
-from noticias.models import Noticia
+from noticias.models import Categoria, Noticia
 
 MAX_IMAGENES = 20
 MAX_MB_IMAGEN = 10
@@ -88,6 +89,40 @@ class FormularioCreditos(forms.Form):
     redaccion = forms.CharField(max_length=100, required=False)
     fotografia = forms.CharField(max_length=100, required=False)
     webmaster = forms.CharField(max_length=100, required=False)
+
+
+class FormularioCategoria(forms.ModelForm):
+    """Alta y edición de una categoría (solo administradores). Sin slug, se genera con el nombre."""
+
+    class Meta:
+        model = Categoria
+        fields = ["nombre", "slug"]
+        labels = {"nombre": "Nombre", "slug": "Slug"}
+        help_texts = {
+            "slug": "Nombre corto, sin espacios ni acentos. Si lo dejas vacío, se genera con el nombre.",
+        }
+        error_messages = {
+            "nombre": {
+                "required": "Escribe el nombre de la categoría.",
+                "unique": "Ya existe una categoría con ese nombre.",
+            },
+            "slug": {
+                "invalid": "Usa solo letras sin acento, números, guiones y guiones bajos.",
+                "unique": "Ya existe una categoría con ese slug. Escribe otro.",
+            },
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["slug"].required = False
+
+    def clean_slug(self):
+        # El slug generado también pasa por la validación de repetidos del modelo.
+        nombre = self.cleaned_data.get("nombre", "")
+        slug = self.cleaned_data["slug"] or slugify(nombre)
+        if nombre and not slug:
+            raise forms.ValidationError("No se pudo generar el slug con ese nombre. Escríbelo tú.")
+        return slug
 
 
 def validar_imagenes(archivos, ya_guardadas=0):

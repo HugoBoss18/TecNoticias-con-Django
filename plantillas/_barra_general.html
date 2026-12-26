@@ -1,18 +1,29 @@
 {% comment %}
   plantillas/_barra_general.html
   Barra superior del portal público y de las páginas de error: logo, enlaces a Noticias y
-  Acerca de, y el menú del usuario con el tema. Sin menú lateral.
+  Acerca de, botón de tema y menú del usuario (solo con sesión). Sin menú lateral.
+  El botón de tema va fuera del menú plegable para que en celular siempre se vea; en md+ las
+  clases order-md-* lo ponen entre los enlaces y el usuario (ver .barra-general en base.css).
 {% endcomment %}
 <nav class="navbar navbar-expand-md mb-4 barra-general" data-bs-theme="dark" aria-label="Principal">
   <div class="container">
     <a class="navbar-brand marca" href="{% url 'noticias:portada' %}">{% include "_marca.html" %}</a>
+    <div class="dropdown ms-auto me-2 ms-md-0 order-md-2">
+      <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown"
+              aria-expanded="false" aria-label="Elegir tema de colores">
+        <i class="bi bi-circle-half"></i><span class="d-none d-sm-inline ms-1">Tema</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        {% include "_selector_tema.html" with sufijo="portal" %}
+      </ul>
+    </div>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
             data-bs-target="#menu" aria-controls="menu" aria-expanded="false"
             aria-label="Mostrar menú">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="menu">
-      <ul class="navbar-nav me-auto">
+      <ul class="navbar-nav me-auto order-md-1">
         <li class="nav-item">
           {% url 'noticias:portada' as url_portada %}
           <a class="nav-link{% if request.path == url_portada %} active{% endif %}"
@@ -24,9 +35,11 @@
              {% if request.path == url_acerca %}aria-current="page"{% endif %} href="{{ url_acerca }}">Acerca de</a>
         </li>
       </ul>
-      <ul class="navbar-nav">
-        {% include "_menu_usuario.html" %}
-      </ul>
+      {% if user.is_authenticated %}
+        <ul class="navbar-nav order-md-3">
+          {% include "_menu_usuario.html" %}
+        </ul>
+      {% endif %}
     </div>
   </div>
 </nav>

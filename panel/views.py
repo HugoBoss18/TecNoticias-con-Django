@@ -2,19 +2,23 @@
 import datetime
 
 from django.contrib import messages
+from django.contrib.messages.views import SuccessMessageMixin
+from django.db.models import Count
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.template.loader import render_to_string
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import TemplateView
+from django.views.generic import CreateView, ListView, TemplateView, UpdateView
 
 from noticias.limpieza import limpiar_html
-from noticias.models import Noticia
+from noticias.models import Categoria, Noticia
 
-from .forms import FormularioCreditos, FormularioFiltro, FormularioNoticia, MAX_IMAGENES, validar_imagenes
-from .mixins import PersonalMixin, noticia_editable
+from .forms import (
+    FormularioCategoria, FormularioCreditos, FormularioFiltro, FormularioNoticia, MAX_IMAGENES, validar_imagenes,
+)
+from .mixins import AdministradorMixin, PersonalMixin, noticia_editable
 from .services import (
     buscar_noticias, eliminar_noticia, guardar_noticia, pagina_de_noticias, resumen_noticias,
 )
@@ -207,3 +211,43 @@ class VistaGuardarCreditos(PersonalMixin, View):
             setattr(usuario, f"credito_{campo}", valor.strip())
         usuario.save(update_fields=[f"credito_{campo}" for campo in formulario.cleaned_data])
         return JsonResponse({"ok": True})
+
+
+# ---------------------------------------------------------------- Categorías (solo administradores)
+
+class VistaListaCategorias(AdministradorMixin, ListView):
+    """Categorías con el número de noticias que usa cada una (en la misma consulta)."""
+
+    queryset = Categoria.objects.annotate(total_noticias=Count("noticias")).order_by("nombre")
+    context_object_name = "categorias"
+    template_name = "panel/lista_categorias.html"
+
+
+class VistaNuevaCategoria(AdministradorMixin, SuccessMessageMixin, CreateView):
+    model = Categoria
+    form_class = FormularioCategoria
+    template_name = "panel/formulario_categoria.html"
+    success_url = reverse_lazy("panel:lista_categorias")
+    success_message = "Creamos la categoría «%(nombre)s»."
+
+
+class VistaEditarCategoria(AdministradorMixin, SuccessMessageMixin, UpdateView):
+    model = Categoria
+    form_class = FormularioCategoria
+    template_name = "panel/formulario_categoria.html"
+    context_object_name = "categoria"
+    success_url = reverse_lazy("panel:lista_categorias")
+    success_message = "Guardamos los cambios de «%(nombre)s»."
+
+
+class VistaEliminarCategoria(AdministradorMixin, View):
+    """POST (formulario con confirmación): borra la categoría. Sus noticias quedan sin categoría."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        categoria = get_object_or_404(Categoria, pk=kwargs["pk"])
+        nombre = categoria.nombre
+        categoria.delete()
+        messages.success(request, f"Eliminamos la categoría «{nombre}».")
+        return redirect("panel:lista_categorias")

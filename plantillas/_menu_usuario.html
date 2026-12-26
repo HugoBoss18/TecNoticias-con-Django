@@ -1,41 +1,27 @@
 {% comment %}
   plantillas/_menu_usuario.html
-  Menú del usuario (o de visitante) en el extremo derecho de la barra superior. Lo
-  incluye _barra_general.html. El visitante solo ve el desplegable «Tema»: el portal no
+  Menú del usuario con sesión, en el extremo derecho de la barra superior: Panel, Cambiar
+  contraseña y Cerrar sesión. Lo incluye _barra_general.html solo si hay sesión: el portal no
   muestra «Iniciar sesión» (el panel está en /cuentas/entrar/), igual que el sistema original.
+  El tema tiene su propio botón en _barra_general.html.
 {% endcomment %}
-{% if user.is_authenticated %}
-  <li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
-       data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de {{ user.get_username }}">
-      <span class="text-truncate menu-usuario-nombre">{{ user.get_username }}</span>
-    </a>
-    <ul class="dropdown-menu dropdown-menu-end">
-      {% if user.is_staff %}
-        <li><a class="dropdown-item" href="{% url 'panel:inicio' %}">Panel</a></li>
-        <li><a class="dropdown-item" href="{% url 'cuentas:cambiar_contrasena' %}">Cambiar contraseña</a></li>
-        <li><hr class="dropdown-divider"></li>
-      {% endif %}
-      {% include "_selector_tema.html" with sufijo="usuario" %}
+<li class="nav-item dropdown">
+  <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button"
+     data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de {{ user.get_username }}">
+    <span class="text-truncate menu-usuario-nombre">{{ user.get_username }}</span>
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    {% if user.is_staff %}
+      <li><a class="dropdown-item" href="{% url 'panel:inicio' %}">Panel</a></li>
+      <li><a class="dropdown-item" href="{% url 'cuentas:cambiar_contrasena' %}">Cambiar contraseña</a></li>
       <li><hr class="dropdown-divider"></li>
-      <li>
-        <form action="{% url 'cuentas:salir' %}" method="post"
-              data-confirmar-mensaje="¿Quieres cerrar tu sesión?" data-confirmar-boton="Cerrar sesión">
-          {% csrf_token %}
-          <button type="submit" class="dropdown-item">Cerrar sesión</button>
-        </form>
-      </li>
-    </ul>
-  </li>
-{% else %}
-  <li class="nav-item dropdown">
-    <a class="nav-link dropdown-toggle" href="#" role="button"
-       data-bs-toggle="dropdown" aria-expanded="false"
-       aria-label="Elegir tema de colores">
-      Tema
-    </a>
-    <ul class="dropdown-menu dropdown-menu-end">
-      {% include "_selector_tema.html" with sufijo="visitante" %}
-    </ul>
-  </li>
-{% endif %}
+    {% endif %}
+    <li>
+      <form action="{% url 'cuentas:salir' %}" method="post"
+            data-confirmar-mensaje="¿Quieres cerrar tu sesión?" data-confirmar-boton="Cerrar sesión">
+        {% csrf_token %}
+        <button type="submit" class="dropdown-item">Cerrar sesión</button>
+      </form>
+    </li>
+  </ul>
+</li>

@@ -178,6 +178,14 @@ body {
   border-bottom: 3px solid #0e1d4a;
 }
 
+/* md+: los enlaces y el usuario salen de la caja del menú plegable para que el botón de tema,
+   que está fuera de ella, quede entre los dos (order-md-* en _barra_general.html). */
+@media (min-width: 768px) {
+  .barra-general .navbar-collapse {
+    display: contents !important;
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Panel: barra lateral oscura + columna de contenido.
    Un solo menú (_menu_panel.html): en lg+ es la barra lateral fija con scroll
@@ -192,6 +200,38 @@ body {
 .menu-panel .offcanvas-body {
   display: flex;
   flex-direction: column;
+}
+
+/* Botón principal del menú: blanco, para que no se confunda con los enlaces ni con el activo. */
+.boton-nueva-noticia {
+  --bs-btn-color: var(--tn-lateral-activo);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #fff;
+  --bs-btn-hover-color: var(--tn-lateral-fondo);
+  --bs-btn-hover-bg: #e0e7f6;
+  --bs-btn-hover-border-color: #e0e7f6;
+  --bs-btn-active-color: var(--tn-lateral-fondo);
+  --bs-btn-active-bg: var(--tn-lateral-texto);
+  --bs-btn-active-border-color: var(--tn-lateral-texto);
+  --bs-btn-font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+}
+
+.boton-nueva-noticia:focus-visible {
+  outline: 2px solid #9db8ff;
+  outline-offset: 2px;
+}
+
+/* En la página de nueva noticia: tono más oscuro con borde blanco. */
+.boton-nueva-noticia[aria-current="page"] {
+  --bs-btn-bg: var(--tn-lateral-texto);
+  --bs-btn-border-color: #fff;
+  box-shadow: inset 0 0 0 2px #fff;
 }
 
 .menu-panel-titulo {
