@@ -42,7 +42,10 @@ Solo muestra noticias publicadas; un borrador responde con error 404.
 - Hasta 20 imágenes por noticia, de 10 MB cada una, en JPG, PNG, WEBP o GIF. La primera es la portada. Las imágenes se suben solo al publicar: si se cancela, no queda nada en el servidor.
 - Vista previa antes de publicar.
 - Datos de redacción (edición, redacción, fotografía y webmaster) que cada usuario puede guardar como predeterminados.
-- Categorías. El administrador las maneja en el admin de Django, desde un enlace del menú del panel.
+- Categorías, en una pantalla propia (`/panel/categorias/`) solo para administradores:
+  - Lista con el número de noticias que usa cada una.
+  - Crear y editar. Si el slug se deja vacío, se genera con el nombre.
+  - Eliminar, con confirmación. Las noticias que la usaban no se borran: quedan sin categoría.
 - Administración de usuarios y roles.
 
 Una noticia nueva se publica al guardarla. Para dejarla como borrador, apaga su interruptor "Publicada" en la lista.
@@ -60,9 +63,12 @@ El portal y el panel tienen tema claro, oscuro y automático (según el sistema 
 | Guardar sus datos de redacción predeterminados | Sí | Sí |
 | Cambiar su propia contraseña | Sí | Sí |
 | Crear y editar usuarios, cambiar roles y restablecer contraseñas | Sí | No |
-| Manejar categorías y usar el admin de Django | Sí | No |
+| Ver, crear, editar y eliminar categorías | Sí | No |
+| Usar el admin de Django | Sí | No |
 
 Las noticias sin autor, como las importadas de un respaldo, solo las puede editar un administrador.
+
+El administrador maneja las categorías desde el panel, en **Administración > Categorías**. Un redactor no puede entrar a esa pantalla, pero sí elegir una categoría al escribir su noticia.
 
 El administrador maneja a los usuarios desde el panel, en **Administración > Usuarios**, con estas reglas:
 
@@ -590,7 +596,7 @@ Guarda las copias fuera del servidor y de cualquier carpeta pública. Prueba de 
 
 ## Pruebas
 
-El proyecto tiene 11 pruebas: 6 de `panel`, 2 de `noticias` y 3 de `cuentas`.
+El proyecto tiene 13 pruebas: 8 de `panel`, 2 de `noticias` y 3 de `cuentas`.
 
 ```bash
 docker compose exec web python manage.py test panel noticias cuentas
