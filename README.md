@@ -131,7 +131,7 @@ Las plantillas están juntas en `plantillas/`, no dentro de cada app:
 
 ## Variables de entorno
 
-Se definen en un archivo `.env` en la raíz del proyecto.
+Se definen en un archivo `.env` en la raíz del proyecto. El archivo `.env.ejemplo` las trae todas, con su valor para desarrollo y para producción: cópialo como `.env` y cambia cada `CAMBIA_ESTO`.
 
 | Variable | Obligatoria | Para qué sirve | Ejemplo |
 | --- | --- | --- | --- |
@@ -146,8 +146,14 @@ Se definen en un archivo `.env` en la raíz del proyecto.
 | `DB_LEGACY_NAME` | No (`legacy`) | Base con el respaldo anterior. Solo la usa el importador | `legacy` |
 | `DB_ROOT_PASSWORD` | Solo con Docker | Contraseña de `root` de MariaDB. La usa `compose.yaml` | `CAMBIA_ESTO` |
 | `PUERTO` | No (`8080`) | Puerto de tu equipo para abrir el sitio. La usa `compose.yaml` | `8080` |
+| `CSRF_TRUSTED_ORIGINS` | No (vacía) | Orígenes con `https://` de los que se aceptan formularios, separados por comas | `https://noticias.ejemplo.mx` |
+| `DETRAS_DE_PROXY` | No (`False`) | `True` si Nginx o Apache reciben las visitas. Django toma de ellos el protocolo y la IP del visitante | `True` |
+| `USAR_HTTPS` | No (`False`) | Envía las cookies solo por HTTPS y redirige de HTTP a HTTPS | `True` |
+| `HSTS_SEGUNDOS` | No (`0`) | Tiempo que el navegador recuerda que el sitio y sus subdominios solo usan HTTPS | `3600` |
+| `LOG_LEVEL` | No (`INFO`) | Nivel mínimo de los mensajes en la consola | `WARNING` |
+| `CACHE_CARPETA` | Con varios procesos | Carpeta compartida donde se cuentan los intentos de inicio de sesión. Vacía, usa la memoria de cada proceso | `/var/cache/tecnoticias` |
 
-Entre paréntesis está el valor que se usa si la variable no existe.
+Entre paréntesis está el valor que se usa si la variable no existe. Con los valores por defecto, el sitio funciona por HTTP, como en desarrollo.
 
 Con Docker, `DB_USER` debe ser `tecno` porque `docker/db/01-legacy.sql` le da permisos a ese nombre.
 
@@ -336,7 +342,7 @@ Copia el proyecto a `/srv/tecnoticias`, sin el `.env` de desarrollo. El usuario 
 cd /srv/tecnoticias
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-produccion.txt
 ```
 
 En Windows:
@@ -345,8 +351,10 @@ En Windows:
 cd C:\tecnoticias
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-produccion.txt
 ```
+
+`requirements-produccion.txt` incluye las dependencias del proyecto y el servidor de aplicación: Gunicorn en Linux o Waitress en Windows.
 
 ### 4. Crear el `.env` de producción
 
@@ -356,6 +364,8 @@ Genera una `SECRET_KEY` nueva, distinta de la de desarrollo:
 python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
+Este ejemplo es para un sitio con HTTPS detrás de Nginx o Apache:
+
 ```ini
 SECRET_KEY=CAMBIA_ESTO
 DEBUG=False
@@ -364,7 +374,17 @@ DB_NAME=tecno
 DB_USER=tecno
 DB_PASSWORD=CAMBIA_ESTO
 DB_HOST=localhost
+CSRF_TRUSTED_ORIGINS=https://noticias.ejemplo.mx
+DETRAS_DE_PROXY=True
+USAR_HTTPS=True
+HSTS_SEGUNDOS=3600
+LOG_LEVEL=INFO
+CACHE_CARPETA=/var/cache/tecnoticias
 ```
+
+- **`DETRAS_DE_PROXY`**: actívala solo con el proxy configurado como en el [paso 7](#7-servidor-web). Sin él, un visitante podría falsear su IP.
+- **`HSTS_SEGUNDOS`**: empieza con una hora (`3600`) y, cuando compruebes que todo funciona con HTTPS, súbela a un año (`31536000`). También afecta a los subdominios de tu dominio y no se puede deshacer rápido, porque cada navegador lo recuerda.
+- **`CACHE_CARPETA`**: es necesaria con Gunicorn, que usa varios procesos. El servicio del paso 6 crea la carpeta. En Windows, Waitress usa un solo proceso: quita esta línea.
 
 En Linux, evita que otros usuarios lean el archivo:
 
@@ -386,12 +406,14 @@ python manage.py collectstatic
 
 ### 6. Servidor de aplicación
 
-No uses `runserver` en producción. Gunicorn (Linux) y Waitress (Windows) no están en `requirements.txt`; instala aparte el que necesites.
+No uses `runserver` en producción. Gunicorn (Linux) o Waitress (Windows) ya quedó instalado en el paso 3.
 
 #### Linux: Gunicorn
 
+Para probarlo a mano, crea antes la carpeta del caché y dásela al usuario `tecnoticias`:
+
 ```bash
-pip install gunicorn
+sudo install -d -m 700 -o tecnoticias -g tecnoticias /var/cache/tecnoticias
 gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 120
 ```
 
@@ -406,6 +428,8 @@ After=network.target mariadb.service
 User=tecnoticias
 Group=tecnoticias
 WorkingDirectory=/srv/tecnoticias
+CacheDirectory=tecnoticias
+CacheDirectoryMode=0700
 ExecStart=/srv/tecnoticias/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 120
 Restart=on-failure
 
@@ -419,20 +443,19 @@ sudo systemctl enable --now tecnoticias
 sudo systemctl status tecnoticias
 ```
 
-Después de cambiar el código o el `.env`, reinicia con `sudo systemctl restart tecnoticias`.
+`CacheDirectory` crea `/var/cache/tecnoticias` con los permisos del servicio. Después de cambiar el código o el `.env`, reinicia con `sudo systemctl restart tecnoticias`. Los avisos y errores se ven con `sudo journalctl -u tecnoticias`.
 
 #### Windows: Waitress
 
 ```powershell
-pip install waitress
-waitress-serve --listen=127.0.0.1:8000 --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-proto config.wsgi:application
+waitress-serve --listen=127.0.0.1:8000 --trusted-proxy=127.0.0.1 --trusted-proxy-headers="x-forwarded-proto x-forwarded-for" config.wsgi:application
 ```
 
 Para que arranque con el equipo, crea una tarea programada desde PowerShell como administrador:
 
 ```powershell
 $accion = New-ScheduledTaskAction -Execute "C:\tecnoticias\.venv\Scripts\waitress-serve.exe" `
-  -Argument "--listen=127.0.0.1:8000 --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-proto config.wsgi:application" `
+  -Argument '--listen=127.0.0.1:8000 --trusted-proxy=127.0.0.1 --trusted-proxy-headers="x-forwarded-proto x-forwarded-for" config.wsgi:application' `
   -WorkingDirectory "C:\tecnoticias"
 $inicio = New-ScheduledTaskTrigger -AtStartup
 $ajustes = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
@@ -454,7 +477,9 @@ Su usuario necesita permiso de lectura en `staticfiles/` y `media/`, y de paso e
 
 **Límite de subida.** Una noticia puede llevar 20 imágenes de 10 MB, es decir, 200 MB en un solo envío. Los ejemplos permiten 210 MB para incluir los textos. Con un límite menor, el servidor web rechaza el envío con el error 413.
 
-**Encabezado `X-Forwarded-Proto`.** Le indica a la aplicación que el visitante usa HTTPS. Si falta, Django rechaza con error 403 el inicio de sesión y los demás formularios. Gunicorn confía en él cuando el proxy está en el mismo servidor. Si está en otro, agrega `--forwarded-allow-ips` con la IP del proxy; en Waitress, cambia `--trusted-proxy`.
+**Encabezado `X-Forwarded-Proto`.** Le indica a la aplicación que el visitante usa HTTPS. Si falta, con `USAR_HTTPS=True` el sitio se redirige a sí mismo sin fin. Gunicorn confía en él cuando el proxy está en el mismo servidor. Si está en otro, agrega `--forwarded-allow-ips` con la IP del proxy; en Waitress, cambia `--trusted-proxy`.
+
+**Encabezado `X-Forwarded-For`.** Lleva la IP del visitante, que se usa para limitar los intentos de inicio de sesión. El proxy debe reemplazar el valor que mande el visitante, no agregarle la IP al final; si no, cualquiera podría inventar una IP y saltarse el límite. Los ejemplos ya lo hacen.
 
 #### Nginx
 
@@ -486,7 +511,7 @@ server {
     location / {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 120s;
     }
@@ -538,6 +563,8 @@ sudo a2enmod proxy proxy_http headers ssl
 
     ProxyPreserveHost On
     RequestHeader set X-Forwarded-Proto "https"
+    # Descarta el valor del visitante; mod_proxy pone después la IP real.
+    RequestHeader unset X-Forwarded-For
     ProxyTimeout 120
 
     # Las exclusiones van antes de la regla general.
@@ -559,11 +586,13 @@ sudo systemctl restart apache2
 
 Usa un certificado válido para tu dominio, emitido por una autoridad como Let's Encrypt o por tu institución. Sin HTTPS, las contraseñas viajan sin cifrar. Programa su renovación y no abras el puerto 8000 al exterior.
 
-`config/settings.py` todavía no activa las cookies seguras (`SESSION_COOKIE_SECURE` y `CSRF_COOKIE_SECURE`) ni HSTS. Para ver los ajustes de seguridad pendientes:
+`USAR_HTTPS=True` activa las cookies seguras y la redirección a HTTPS, y `HSTS_SEGUNDOS` activa HSTS. Comprueba la configuración con el entorno virtual activo:
 
 ```bash
 python manage.py check --deploy
 ```
+
+Con el `.env` del paso 4 solo debe quedar el aviso `security.W021`, sobre la lista de precarga (*preload*) de HSTS. Es esperado: entrar en esa lista es difícil de revertir y el proyecto no la activa. Cualquier otro aviso indica una variable que falta.
 
 ### 9. Respaldos
 
@@ -586,17 +615,19 @@ Guarda las copias fuera del servidor y de cualquier carpeta pública. Prueba de 
 
 - [ ] `DEBUG=False` y `ALLOWED_HOSTS` con el dominio real.
 - [ ] `SECRET_KEY` y contraseñas nuevas, distintas de las de desarrollo.
+- [ ] `check --deploy` solo muestra el aviso `security.W021`.
 - [ ] `migrate`, `createsuperuser` y `collectstatic` ejecutados.
 - [ ] El servicio arranca solo al reiniciar el servidor.
 - [ ] El portal abre con HTTPS y se ve con sus estilos.
 - [ ] El inicio de sesión funciona con HTTPS, sin error 403.
+- [ ] Tras 5 intentos fallidos de inicio de sesión, el sexto muestra el bloqueo.
 - [ ] Se puede publicar una noticia con varias imágenes, y estas se ven en el portal.
 - [ ] El puerto 8000 y el de MariaDB no están abiertos al exterior.
 - [ ] Hay respaldos programados de la base y de `media/`, y se probó restaurarlos.
 
 ## Pruebas
 
-El proyecto tiene 13 pruebas: 8 de `panel`, 2 de `noticias` y 3 de `cuentas`.
+El proyecto tiene 15 pruebas: 8 de `panel`, 2 de `noticias` y 5 de `cuentas`.
 
 ```bash
 docker compose exec web python manage.py test panel noticias cuentas
@@ -611,25 +642,17 @@ Lo que ya hace el sistema:
 - **HTML limpio**: nh3 quita scripts, eventos y enlaces peligrosos al guardar desde el panel, al importar y al mostrar la noticia.
 - **Formularios protegidos**: Django exige un token CSRF en cada envío.
 - **Contraseñas con hash**: nunca se guardan en texto plano. Django rechaza las muy cortas, comunes, solo numéricas o parecidas a los datos del usuario.
+- **Límite de intentos**: tras 5 intentos fallidos en 15 minutos, ese usuario queda bloqueado desde esa IP, aunque escriba bien la contraseña. Los intentos caducan a los 15 minutos y entrar bien reinicia la cuenta. Vale para el panel y para el admin de Django.
+- **Usuarios protegidos en el admin de Django**: no se pueden borrar, solo desactivar. Tampoco se puede desactivar ni quitar el rol o los permisos al último administrador activo.
 - **Permisos por rol**: el servidor los comprueba en cada acción, no solo en los botones.
 - **Imágenes validadas**: el publicador revisa con Pillow que cada archivo sea una imagen real, además de su tipo, tamaño y cantidad. Cada archivo se guarda con un nombre aleatorio.
 
 Recomendaciones:
 
-- No subas `.env`, `data/` ni `media/` al repositorio. El proyecto no incluye un `.gitignore`; crea uno con al menos estas líneas:
-
-  ```text
-  .env
-  .venv/
-  data/
-  media/
-  staticfiles/
-  __pycache__/
-  ```
-
+- No subas `.env`, `data/` ni `media/` al repositorio. El `.gitignore` del proyecto ya los excluye.
 - `.gitignore` no afecta a los archivos que ya están en el repositorio. Si `.env` llegó a subirse, cambia la clave y las contraseñas que contenía.
 - Cambia todos los valores `CAMBIA_ESTO` y usa contraseñas distintas en desarrollo y producción.
-- Usa siempre `DEBUG=False` en producción.
+- Usa siempre `DEBUG=False` en producción, con HTTPS y las variables del [paso 4](#4-crear-el-env-de-producción).
 - Da el rol de administrador solo a quien lo necesite y desactiva las cuentas que ya no se usen.
 - Mantén actualizados Django y las demás dependencias.
 

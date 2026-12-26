@@ -1,12 +1,34 @@
 # cuentas/forms.py
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, UserChangeForm, UserCreationForm
 from django.db.models import Q
 
+from .limite import apartar_intento, reiniciar_intentos
 from .models import UsuarioPersonalizado
 
 
-class FormularioEntrar(AuthenticationForm):
+class LimiteIntentosMixin:
+    """Bloquea por unos minutos a un usuario desde una IP tras varios intentos fallidos (ver limite.py)."""
+
+    def clean(self):
+        nombre = self.cleaned_data.get("username")
+        if not nombre or not self.cleaned_data.get("password"):
+            return super().clean()
+        if not apartar_intento(self.request, nombre):
+            raise forms.ValidationError(
+                "Demasiados intentos fallidos. Espera unos minutos y vuelve a intentarlo.", code="bloqueado",
+            )
+        datos = super().clean()  # si falla, lanza el error y el intento queda contado
+        reiniciar_intentos(self.request, nombre)
+        return datos
+
+
+class FormularioEntrarAdmin(LimiteIntentosMixin, AdminAuthenticationForm):
+    """Inicio de sesión del admin de Django, con el mismo límite de intentos (ver admin.py)."""
+
+
+class FormularioEntrar(LimiteIntentosMixin, AuthenticationForm):
     """Inicio de sesión del panel: solo entran cuentas de personal (is_staff)."""
 
     def confirm_login_allowed(self, user):
@@ -18,11 +40,17 @@ class FormularioEntrar(AuthenticationForm):
 def otros_administradores_activos(usuario):
     """¿Queda al menos otro administrador activo además de este usuario?"""
     return (
-        UsuarioPersonalizado.objects.filter(is_active=True)
+        UsuarioPersonalizado.objects.filter(is_active=True, is_staff=True)
         .filter(Q(is_superuser=True) | Q(rol=UsuarioPersonalizado.Rol.ADMINISTRADOR))
         .exclude(pk=usuario.pk)
         .exists()
     )
+
+
+def exigir_un_administrador(usuario, sigue_siendo_admin):
+    """Error si con este cambio el sistema se quedaría sin administradores activos."""
+    if usuario.es_administrador and not sigue_siendo_admin and not otros_administradores_activos(usuario):
+        raise forms.ValidationError("Debe quedar al menos un administrador activo.")
 
 
 def aplicar_rol(usuario):
@@ -71,12 +99,10 @@ class FormularioEditarUsuario(forms.ModelForm):
 
     def clean(self):
         datos = super().clean()
-        deja_de_ser_admin = (
-            self.instance.es_administrador
-            and (datos.get("rol") != UsuarioPersonalizado.Rol.ADMINISTRADOR or not datos.get("is_active"))
+        exigir_un_administrador(
+            self.instance,
+            datos.get("rol") == UsuarioPersonalizado.Rol.ADMINISTRADOR and datos.get("is_active"),
         )
-        if deja_de_ser_admin and not otros_administradores_activos(self.instance):
-            raise forms.ValidationError("Debe quedar al menos un administrador activo.")
         return datos
 
     def save(self, commit=True):
@@ -85,3 +111,26 @@ class FormularioEditarUsuario(forms.ModelForm):
         if commit:
             usuario.save()
         return usuario
+
+
+class FormularioUsuarioAdmin(UserChangeForm):
+    """Edición de un usuario en el admin de Django, con la misma regla: siempre queda un administrador."""
+
+    class Meta(UserChangeForm.Meta):
+        model = UsuarioPersonalizado
+
+    def clean(self):
+        datos = super().clean()
+        usuario = self.instance
+
+        def valor(campo):
+            return datos.get(campo, getattr(usuario, campo))
+
+        exigir_un_administrador(
+            usuario,
+            valor("rol") == UsuarioPersonalizado.Rol.ADMINISTRADOR
+            and valor("is_active")
+            and valor("is_staff")  # sin is_staff no puede entrar al panel
+            and (valor("is_superuser") or not usuario.is_superuser),
+        )
+        return datos

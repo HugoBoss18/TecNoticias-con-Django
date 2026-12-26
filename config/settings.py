@@ -18,6 +18,35 @@ DEBUG = env.bool("DEBUG", default=False)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 
+# Seguridad y HTTPS. Sin estas variables en el .env, todo funciona por HTTP como en desarrollo.
+
+# Orígenes con esquema (https://...) de los que se aceptan formularios, además del propio sitio.
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+
+# True solo si Nginx o Apache reciben las visitas y escriben ellos mismos X-Forwarded-Proto y
+# X-Forwarded-For. También lo usa cuentas/limite.py para conocer la IP del visitante.
+DETRAS_DE_PROXY = env.bool("DETRAS_DE_PROXY", default=False)
+if DETRAS_DE_PROXY:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Cookies solo por HTTPS y redirección de HTTP a HTTPS.
+USAR_HTTPS = env.bool("USAR_HTTPS", default=False)
+SESSION_COOKIE_SECURE = USAR_HTTPS
+CSRF_COOKIE_SECURE = USAR_HTTPS
+SECURE_SSL_REDIRECT = USAR_HTTPS
+
+# HSTS: el navegador recuerda durante estos segundos que el sitio y sus subdominios solo usan
+# HTTPS. No se puede deshacer rápido: conviene empezar con un valor bajo.
+SECURE_HSTS_SECONDS = env.int("HSTS_SEGUNDOS", default=0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
+
+# Encabezados de seguridad (son los valores de Django, aquí explícitos). Ninguna página del sitio
+# se muestra dentro de un iframe; el del editor TinyMCE no carga una dirección del sitio.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+
+
 # Aplicaciones
 
 INSTALLED_APPS = [
@@ -89,6 +118,24 @@ DATABASES = {
 }
 
 
+# Caché. Guarda los intentos fallidos de inicio de sesión (cuentas/limite.py).
+# Por defecto vive en la memoria de cada proceso. Con varios procesos (Gunicorn con varios workers)
+# cada uno llevaría su propia cuenta: CACHE_CARPETA indica una carpeta que comparten todos.
+
+CACHE_CARPETA = env.str("CACHE_CARPETA", default="")
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        # Con el límite normal (300) sería fácil llenar el caché y borrar los intentos guardados.
+        "OPTIONS": {"MAX_ENTRIES": 10000},
+    }
+}
+if CACHE_CARPETA:
+    CACHES["default"]["BACKEND"] = "django.core.cache.backends.filebased.FileBasedCache"
+    CACHES["default"]["LOCATION"] = BASE_DIR / CACHE_CARPETA
+
+
 # Contraseñas
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -134,3 +181,29 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 # Mensajes con las clases de alerta de Bootstrap
 MESSAGE_TAGS = {messages.ERROR: "danger"}
+
+
+# Registros: avisos y errores a la consola (stdout), incluidos los errores 500 de django.request,
+# que llegan hasta "root". LOG_LEVEL puede ser DEBUG, INFO, WARNING, ERROR o CRITICAL.
+
+LOG_LEVEL = env.str("LOG_LEVEL", default="INFO").upper()
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"solo_con_debug": {"()": "django.utils.log.RequireDebugTrue"}},
+    "formatters": {
+        "simple": {"format": "[{asctime}] {levelname} {name}: {message}", "style": "{"},
+    },
+    "handlers": {
+        "consola": {
+            "class": "logging.StreamHandler",
+            "stream": "ext://sys.stdout",
+            "formatter": "simple",
+            # En desarrollo, como hace Django: las pruebas (que apagan DEBUG) no llenan la consola.
+            "filters": ["solo_con_debug"] if DEBUG else [],
+        },
+    },
+    "root": {"handlers": ["consola"], "level": LOG_LEVEL},
+    "loggers": {"django": {"level": LOG_LEVEL}},
+}

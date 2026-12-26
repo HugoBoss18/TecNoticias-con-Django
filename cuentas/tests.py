@@ -1,7 +1,8 @@
 # cuentas/tests.py
 import datetime
 
-from django.test import TestCase
+from django.core.cache import cache
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from noticias.models import Noticia
@@ -50,3 +51,58 @@ class PruebasRoles(TestCase):
         self.admin.refresh_from_db()
         self.assertTrue(self.admin.es_administrador)
         self.assertTrue(self.admin.is_active)
+
+
+@override_settings(
+    CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "pruebas-login"}},
+    DETRAS_DE_PROXY=False,
+    SECURE_SSL_REDIRECT=False,
+)
+class PruebasProteccion(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = Usuario.objects.create_superuser("admin", password="clave-larga-123")
+
+    def setUp(self):
+        cache.clear()
+
+    def entrar(self, clave, usuario="admin", url="cuentas:entrar", **extra):
+        return self.client.post(reverse(url), {"username": usuario, "password": clave}, **extra)
+
+    def test_limite_de_intentos(self):
+        # Entrar bien reinicia la cuenta: 4 fallos + acierto + 5 fallos.
+        for _ in range(4):
+            self.assertNotContains(self.entrar("mala"), "Demasiados intentos")
+        self.assertEqual(self.entrar("clave-larga-123").status_code, 302)
+        self.client.logout()
+        for _ in range(5):
+            self.assertNotContains(self.entrar("mala"), "Demasiados intentos")
+        # Bloqueado aunque la contraseña sea correcta, con otra forma de escribir el usuario y en el admin.
+        self.assertContains(self.entrar("clave-larga-123"), "Demasiados intentos")
+        self.assertContains(self.entrar("clave-larga-123", usuario="ÁDMIN"), "Demasiados intentos")
+        self.assertContains(self.entrar("clave-larga-123", url="admin:login"), "Demasiados intentos")
+        # Sin proxy no se le cree a X-Forwarded-For; con proxy cuenta la primera IP.
+        otra_ip = {"HTTP_X_FORWARDED_FOR": "203.0.113.9, 10.0.0.1"}
+        self.assertContains(self.entrar("clave-larga-123", **otra_ip), "Demasiados intentos")
+        with override_settings(DETRAS_DE_PROXY=True):
+            self.assertEqual(self.entrar("clave-larga-123", **otra_ip).status_code, 302)
+
+    def test_admin_de_django_protege_usuarios(self):
+        self.client.force_login(self.admin)
+        lista = reverse("admin:cuentas_usuariopersonalizado_changelist")
+        editar = reverse("admin:cuentas_usuariopersonalizado_change", args=[self.admin.pk])
+        borrar = reverse("admin:cuentas_usuariopersonalizado_delete", args=[self.admin.pk])
+        self.assertNotContains(self.client.get(lista), "delete_selected")
+        self.assertEqual(self.client.post(borrar, {"post": "yes"}).status_code, 403)
+
+        datos = {
+            "username": "admin", "rol": "administrador", "is_active": "on", "is_staff": "on", "is_superuser": "on",
+            "date_joined_0": "2026-12-01", "date_joined_1": "10:00:00",
+        }
+        for cambio in ({"rol": "redactor"}, {"is_superuser": ""}, {"is_active": ""}, {"is_staff": ""}):
+            self.assertContains(self.client.post(editar, datos | cambio), "Debe quedar al menos un administrador activo")
+        # Con otro administrador activo sí se puede.
+        Usuario.objects.create_superuser("otro", password="clave-larga-123")
+        self.assertEqual(self.client.post(editar, datos | {"is_superuser": "", "rol": "redactor"}).status_code, 302)
+        self.admin.refresh_from_db()
+        self.assertFalse(self.admin.es_administrador)

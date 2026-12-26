@@ -1,0 +1,6 @@
+# requirements-produccion.txt
+# Dependencias del proyecto más el servidor de aplicación. No lo usa la imagen de Docker.
+# pip instala solo el que corresponde al sistema: Gunicorn en Linux, Waitress en Windows.
+-r requirements.txt
+gunicorn>=23.0; sys_platform != "win32"
+waitress>=3.0.1; sys_platform == "win32"
